@@ -1482,6 +1482,30 @@
     .is-folded > .fold-head .comm-situation { margin-bottom: 0 !important; }
     .card.is-folded, .callout.is-folded, .comm-card.is-folded { padding-top: 0.55rem; padding-bottom: 0.55rem; }
     .footer-fold .fold-inline-body { display: block; }
+    /* Optional family photo in the journal */
+    .photo-box { position: relative; }
+    .photo-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip: rect(0 0 0 0); }
+    .photo-add {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 72px;
+      padding: 0.75rem;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--primary);
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+    .photo-add:hover { border-color: var(--primary); }
+    .photo-input:focus-visible + .photo-add, .photo-input:focus-visible + .photo-change { outline: 3px solid var(--primary); outline-offset: 2px; }
+    .photo-img { display: block; width: 100%; max-height: 240px; object-fit: cover; border-radius: 12px; background: var(--bg); }
+    .photo-actions { position: relative; display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+    .photo-change { cursor: pointer; }
+    .photo-note { font-size: var(--fs-sm); margin-top: 0.4rem; }
     /* Prominent open/close arrows: filled circle, thicker stroke */
     .fold-chev {
       box-sizing: border-box;
@@ -1889,7 +1913,8 @@
       parentStress: 'viti_parent_stress_v1',
       parentJournal: 'viti_parent_journal_v1',
       parentSupport: 'viti_parent_support_v1',
-      prepArchive: 'viti_prep_archive_v1'
+      prepArchive: 'viti_prep_archive_v1',
+      familyPhoto: 'viti_family_photo_v1'
     };
 
     let currentLang = 'is';
@@ -2630,6 +2655,7 @@
         localStorage.removeItem(STATE_KEYS.parentJournal);
         localStorage.removeItem(STATE_KEYS.parentSupport);
         localStorage.removeItem(STATE_KEYS.prepArchive);
+        localStorage.removeItem(STATE_KEYS.familyPhoto);
       } catch (e) {}
       selectedStressBucketKey = null;
       showStressHistory = false;
@@ -2784,7 +2810,7 @@
         clearBtn: 'Eyða öllum gögnum úr þessum vafra',
         clearModal: {
           title: 'Eyða öllum gögnum?',
-          desc: 'Þetta eyðir gátlistanum, eigin setningum og aðstæðum, minnisblaðinu undir þrepi 4, álagsmæli, dagbók, baklandi og glósunum fyrir tímann hjá fagaðila úr þessum vafra. Ekki er hægt að afturkalla þetta.',
+          desc: 'Þetta eyðir gátlistanum, eigin setningum og aðstæðum, minnisblaðinu undir þrepi 4, álagsmæli, dagbók og mynd, baklandi og glósunum fyrir tímann hjá fagaðila úr þessum vafra. Ekki er hægt að afturkalla þetta.',
           cancel: 'Hætta við',
           confirm: 'Já, eyða öllu'
         },
@@ -2826,12 +2852,12 @@
             historyBtn: 'Saga'
           },
           journal: {
-            title: 'Dagbók: Góðar stundir og athuganir fyrir fagaðila',
-            intro: 'Skráðu annaðhvort góða stund til að muna þegar bakslag kemur, eða stutta athugun fyrir næsta tíma hjá fagaðila – ekki til að gefa unglingnum einkunn.',
+            title: 'Dagbók: Góðar stundir',
+            intro: 'Skráðu góðar stundir ykkar saman. Þær er gott að rifja upp og þær eru dýrmætar ef bakslag kemur.',
             typeGood: 'Góð stund / ljós punktur',
             typeClinician: 'Athugun fyrir fagaðila',
             inputLabel: 'Færsla (dagsetning bætist sjálfkrafa við)',
-            inputPlaceholder: 'T.d. Áttum rólega bílferð saman / Svaf lítið í þessari viku...',
+            inputPlaceholder: 'T.d. Áttum rólega bílferð saman...',
             saveBtn: 'Vista færslu',
             savedToast: 'Færsla vistuð í dagbók.',
             empty: 'Engar virkar færslur skráðar enn.',
@@ -2841,7 +2867,15 @@
             restoreBtn: 'Endurheimta',
             archivedToast: 'Fært í safn.',
             restoredToast: 'Endurheimt úr safni.',
-            emptyArchive: 'Engar færslur í safni.'
+            emptyArchive: 'Engar færslur í safni.',
+            photoAdd: 'Bæta við mynd af ykkur',
+            photoChange: 'Skipta um mynd',
+            photoRemove: 'Fjarlægja mynd',
+            photoNote: 'Myndin vistast aðeins í þessu tæki.',
+            photoAlt: 'Myndin ykkar',
+            photoSaved: 'Mynd vistuð.',
+            photoRemoved: 'Mynd fjarlægð.',
+            photoError: 'Ekki tókst að vista myndina. Prófaðu aðra eða minni mynd.'
           },
           support: {
             title: 'Baklandið mitt (stuðningsnet foreldris)',
@@ -2890,7 +2924,7 @@
               <ul class="clean-list">
                 <li><strong>Að draga úr vanlíðan:</strong> Algengasta ástæðan er að unglingurinn ræður ekki við yfirþyrmandi tilfinningar og notar líkamlegan sársauka til að fá stundarlétti.</li>
                 <li><strong>Sársauki sem erfitt er að orða:</strong> Stundum er sjálfsskaði leið til að tjá vanlíðan sem unglingurinn á ekki orð yfir.</li>
-                <li><strong>Ekki athyglissýki:</strong> Þegar sjálfsskaði vekur athygli er það oftast af því að unglingurinn kann ekki aðra leið til að sýna hvernig honum líður.</li>
+                <li><strong>Ekki athyglissýki:</strong> Ef unglingurinn lætur sárin sjást er það oftast af því að hann kann ekki aðra leið til að sýna hvernig honum líður.</li>
                 <li><strong>Sjálfsskaði er ekki endilega sjálfsvígstilraun:</strong> Unglingur sem skaðar sig er oft að reyna að ráða við erfiðar tilfinningar, ekki að reyna að deyja. Það getur þó verið erfitt að greina á milli, því ásetningur getur breyst, og endurtekinn sjálfsskaði eykur áhættu á sjálfsvígi.</li>
               </ul>
             </div>
@@ -3303,7 +3337,7 @@
         clearBtn: 'Delete all saved data from this browser',
         clearModal: {
           title: 'Delete all saved data?',
-          desc: 'This deletes your checklist, your own phrases and situations, your Step 4 notes, stress log, journal, support network, and appointment notes from this browser. This cannot be undone.',
+          desc: 'This deletes your checklist, your own phrases and situations, your Step 4 notes, stress log, journal and photo, support network, and appointment notes from this browser. This cannot be undone.',
           cancel: 'Cancel',
           confirm: 'Yes, delete all'
         },
@@ -3345,12 +3379,12 @@
             historyBtn: 'History'
           },
           journal: {
-            title: 'Journal: Bright spots and notes for a clinician',
-            intro: 'Record either a good moment to hold onto during setbacks, or a brief observation for your next appointment – not to grade your teen.',
+            title: 'Journal: Bright spots',
+            intro: 'Record your good moments together. They are good to look back on, and precious if there is a setback.',
             typeGood: 'Good moment / bright spot',
             typeClinician: 'Note for clinician',
             inputLabel: 'Entry (date is added automatically)',
-            inputPlaceholder: 'E.g., Had a calm car ride together / Slept poorly this week...',
+            inputPlaceholder: 'E.g., Had a calm car ride together...',
             saveBtn: 'Save entry',
             savedToast: 'Entry saved to journal.',
             empty: 'No active entries yet.',
@@ -3360,7 +3394,15 @@
             restoreBtn: 'Restore',
             archivedToast: 'Moved to archive.',
             restoredToast: 'Restored from archive.',
-            emptyArchive: 'No archived entries.'
+            emptyArchive: 'No archived entries.',
+            photoAdd: 'Add a photo of you together',
+            photoChange: 'Change photo',
+            photoRemove: 'Remove photo',
+            photoNote: 'The photo is saved only on this device.',
+            photoAlt: 'Your photo',
+            photoSaved: 'Photo saved.',
+            photoRemoved: 'Photo removed.',
+            photoError: 'Could not save the photo. Try another or a smaller one.'
           },
           support: {
             title: 'My Support Network',
@@ -3409,7 +3451,7 @@
               <ul class="clean-list">
                 <li><strong>Relieving emotional distress:</strong> The most common reason is feeling overwhelmed by intense emotions and using physical pain for temporary relief.</li>
                 <li><strong>Pain that is hard to put into words:</strong> Sometimes self-harm is a way to express distress that feels impossible to explain.</li>
-                <li><strong>Not attention-seeking:</strong> When self-harm draws attention, it is usually because the teen does not know another way to show how much they are hurting.</li>
+                <li><strong>Not attention-seeking:</strong> If your teen lets the wounds be seen, it is usually because they do not know another way to show how much they are hurting.</li>
                 <li><strong>Self-harm is not necessarily a suicide attempt:</strong> A teen who self-harms is often trying to cope with difficult emotions, not trying to die. However, it can be hard to tell the difference, as intent can change, and repeated self-harm increases suicide risk.</li>
               </ul>
             </div>
@@ -3822,7 +3864,7 @@
         clearBtn: 'Usuń wszystkie zapisane dane z tej przeglądarki',
         clearModal: {
           title: 'Usunąć wszystkie zapisane dane?',
-          desc: 'Spowoduje to usunięcie listy kontrolnej, własnych zdań i sytuacji, notatek z kroku 4, miernika obciążenia, dziennika, sieci wsparcia oraz notatek przed wizytą z tej przeglądarki. Tej operacji nie można cofnąć.',
+          desc: 'Spowoduje to usunięcie listy kontrolnej, własnych zdań i sytuacji, notatek z kroku 4, miernika obciążenia, dziennika i zdjęcia, sieci wsparcia oraz notatek przed wizytą z tej przeglądarki. Tej operacji nie można cofnąć.',
           cancel: 'Anuluj',
           confirm: 'Tak, usuń wszystko'
         },
@@ -3865,12 +3907,12 @@
             historyBtn: 'Historia'
           },
           journal: {
-            title: 'Dziennik: Dobre chwile i obserwacje dla specjalisty',
-            intro: 'Zapisz dobrą chwilę, do której wrócisz w trudniejszym dniu, albo krótką obserwację na kolejną wizytę u specjalisty – nie po to, by oceniać nastolatka.',
+            title: 'Dziennik: Dobre chwile',
+            intro: 'Zapisuj Wasze wspólne dobre chwile. Warto do nich wracać, a są szczególnie cenne, gdy przyjdzie trudniejszy dzień.',
             typeGood: 'Dobra chwila / jasny punkt',
             typeClinician: 'Obserwacja dla specjalisty',
             inputLabel: 'Wpis (data dodaje się automatycznie)',
-            inputPlaceholder: 'Np. Spokojna jazda samochodem razem / Mało snu w tym tygodniu...',
+            inputPlaceholder: 'Np. Spokojna jazda samochodem razem...',
             saveBtn: 'Zapisz wpis',
             savedToast: 'Wpis zapisany w dzienniku.',
             empty: 'Brak aktywnych wpisów.',
@@ -3880,7 +3922,15 @@
             restoreBtn: 'Przywróć',
             archivedToast: 'Przeniesiono do archiwum.',
             restoredToast: 'Przywrócono z archiwum.',
-            emptyArchive: 'Brak wpisów w archiwum.'
+            emptyArchive: 'Brak wpisów w archiwum.',
+            photoAdd: 'Dodaj Wasze wspólne zdjęcie',
+            photoChange: 'Zmień zdjęcie',
+            photoRemove: 'Usuń zdjęcie',
+            photoNote: 'Zdjęcie zapisuje się tylko na tym urządzeniu.',
+            photoAlt: 'Wasze zdjęcie',
+            photoSaved: 'Zdjęcie zapisane.',
+            photoRemoved: 'Zdjęcie usunięte.',
+            photoError: 'Nie udało się zapisać zdjęcia. Spróbuj z innym lub mniejszym.'
           },
           support: {
             title: 'Moje zaplecze (sieć wsparcia rodzica)',
@@ -3929,7 +3979,7 @@
               <ul class="clean-list">
                 <li><strong>Uśmierzenie bólu psychicznego:</strong> Najczęstszym powodem są przytłaczające emocje, z którymi nastolatek nie potrafi sobie poradzić – ból fizyczny przynosi chwilową ulgę.</li>
                 <li><strong>Ból trudny do wyrażenia słowami:</strong> Czasem samookaleczanie jest sposobem na pokazanie cierpienia, na które brakuje słów.</li>
-                <li><strong>Nie jest szukaniem uwagi:</strong> Gdy samookaleczanie przyciąga uwagę, zazwyczaj dzieje się tak dlatego, że nastolatek nie zna innego sposobu, by pokazać, jak bardzo cierpi.</li>
+                <li><strong>Nie jest szukaniem uwagi:</strong> Jeśli nastolatek nie ukrywa ran, zazwyczaj dzieje się tak dlatego, że nie zna innego sposobu, by pokazać, jak bardzo cierpi.</li>
                 <li><strong>Samookaleczanie nie musi oznaczać próby samobójczej:</strong> Nastolatek, który się samookalecza, często próbuje poradzić sobie z trudnymi emocjami, a nie odebrać sobie życie. Rozróżnienie bywa jednak trudne, ponieważ intencja może się zmieniać, a powtarzające się samookaleczanie zwiększa ryzyko samobójstwa.</li>
               </ul>
             </div>
@@ -4664,6 +4714,84 @@
       }
     }
 
+    // ---- Optional family photo (kept in this browser only; removed by "clear all data") ----
+    function getFamilyPhoto() {
+      try {
+        const v = localStorage.getItem(STATE_KEYS.familyPhoto);
+        return (typeof v === 'string' && v.indexOf('data:image/') === 0) ? v : null;
+      } catch (e) { return null; }
+    }
+
+    function renderFamilyPhoto(jr) {
+      const src = getFamilyPhoto();
+      const input = `<input type="file" id="family-photo-input" class="photo-input" accept="image/*" onchange="handleFamilyPhoto(this)" />`;
+      if (!src) {
+        return `
+        <div class="photo-box">
+          ${input}
+          <label for="family-photo-input" class="photo-add">${ICONS.plus} <span>${escapeHtml(jr.photoAdd)}</span></label>
+          <p class="muted photo-note">${escapeHtml(jr.photoNote)}</p>
+        </div>`;
+      }
+      return `
+        <div class="photo-box">
+          <img class="photo-img" src="${src}" alt="${escapeHtml(jr.photoAlt)}" />
+          <div class="photo-actions">
+            ${input}
+            <label for="family-photo-input" class="btn-mini photo-change">${escapeHtml(jr.photoChange)}</label>
+            <button type="button" class="btn-mini" onclick="removeFamilyPhoto()">${escapeHtml(jr.photoRemove)}</button>
+          </div>
+          <p class="muted photo-note">${escapeHtml(jr.photoNote)}</p>
+        </div>`;
+    }
+
+    function handleFamilyPhoto(input) {
+      const jr = (DATA[currentLang] || DATA.is).parentTools.journal;
+      const file = input && input.files && input.files[0];
+      if (!file) return;
+      const fail = () => { showToast(jr.photoError); try { input.value = ''; } catch (e) {} };
+      if (!file.type || file.type.indexOf('image/') !== 0) { fail(); return; }
+      const reader = new FileReader();
+      reader.onerror = fail;
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = fail;
+        img.onload = () => {
+          // Phone photos are several MB; shrink so the picture fits comfortably in browser storage
+          const attempts = [[1000, 0.82], [800, 0.75], [600, 0.7]];
+          for (const [maxSide, quality] of attempts) {
+            try {
+              const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+              const w = Math.max(1, Math.round(img.naturalWidth * scale));
+              const h = Math.max(1, Math.round(img.naturalHeight * scale));
+              const canvas = document.createElement('canvas');
+              canvas.width = w; canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL('image/jpeg', quality);
+              if (!dataUrl || dataUrl.indexOf('data:image/jpeg') !== 0) continue;
+              localStorage.setItem(STATE_KEYS.familyPhoto, dataUrl);
+              renderParentJournal();
+              showToast(jr.photoSaved);
+              return;
+            } catch (e) { /* too large for storage: try a smaller size */ }
+          }
+          fail();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeFamilyPhoto() {
+      const jr = (DATA[currentLang] || DATA.is).parentTools.journal;
+      try { localStorage.removeItem(STATE_KEYS.familyPhoto); } catch (e) {}
+      renderParentJournal();
+      showToast(jr.photoRemoved);
+    }
+
     function renderParentJournal() {
       const container = document.getElementById('parent-journal-container');
       if (!container) return;
@@ -4671,11 +4799,8 @@
       const jr = d.parentTools.journal;
       container.innerHTML = `
         <h3 class="sub-title">${ICONS.journal} ${escapeHtml(jr.title)}</h3>
+        ${renderFamilyPhoto(jr)}
         <p class="muted">${escapeHtml(jr.intro)}</p>
-        <div class="journal-type-row" role="group" aria-label="${escapeHtml(jr.title)}">
-          <button type="button" id="jtype-good" class="journal-type-btn ${currentJournalType === 'good' ? 'active-good' : ''}" aria-pressed="${currentJournalType === 'good' ? 'true' : 'false'}" onclick="setJournalType('good')">${escapeHtml(jr.typeGood)}</button>
-          <button type="button" id="jtype-clinician" class="journal-type-btn ${currentJournalType === 'clinician' ? 'active-clinician' : ''}" aria-pressed="${currentJournalType === 'clinician' ? 'true' : 'false'}" onclick="setJournalType('clinician')">${escapeHtml(jr.typeClinician)}</button>
-        </div>
         <div>
           <label class="field-label" style="margin-top:0;" for="parent-journal-input">${escapeHtml(jr.inputLabel)}</label>
           <textarea id="parent-journal-input" placeholder="${escapeHtml(jr.inputPlaceholder)}"></textarea>
