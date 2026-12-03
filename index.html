@@ -1619,6 +1619,75 @@
     }
     .home-tile-ico svg { width: 1.3rem; height: 1.3rem; }
     .page-nav-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .return-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 14px rgba(15, 40, 50, 0.14);
+    }
+    .return-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      max-width: 720px;
+      min-height: 48px;
+      padding: 0.5rem 1rem;
+      border: 0;
+      border-radius: var(--radius-ctrl);
+      background: var(--primary);
+      color: #fff;
+      font: inherit;
+      font-size: var(--fs-md);
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+    .return-btn:hover { background: var(--primary-hover); }
+    body.has-return-bar { padding-bottom: 5rem; }
+    body.has-return-bar .toast { bottom: 5.75rem; }
+    .page-switch { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.3rem; width: 100%; }
+    .page-switch + .page-nav-row { margin-top: 0.5rem; }
+    .ps-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 44px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-ctrl);
+      background: var(--surface);
+      color: var(--primary);
+      font: inherit;
+      font-size: var(--fs-md);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .ps-btn:hover { border-color: var(--primary); background: var(--surface-alt); }
+    .ps-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .ps-btn svg { width: 1.25rem; height: 1.25rem; }
+    .ps-btn { gap: 0.18rem; }
+    .ps-ico { display: inline-flex; }
+    .ps-ico svg { width: 1rem; height: 1rem; }
+    .ps-num { line-height: 1; }
+    @media (max-width: 340px) {
+      .page-switch { gap: 0.2rem; }
+      .ps-ico svg { width: 0.9rem; height: 0.9rem; }
+      .ps-btn { font-size: 0.95rem; gap: 0.12rem; }
+    }
+    .page-bottom-nav .btn-next { margin-left: auto; }
+    .hero-points { margin-top: 0.2rem; }
+    .hero-points li + li { margin-top: 0.45rem; }
     h1.page-title {
       font-size: var(--fs-xl);
       font-weight: 800;
@@ -1852,6 +1921,7 @@
   </div>
 
   <!-- Toast Banner -->
+  <div id="return-bar" class="return-bar hidden"></div>
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script>
@@ -2499,12 +2569,23 @@
     };
     const ARROW_RIGHT = '<svg class="home-arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
 
+    const HOME_GLYPH = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg>';
+
+    // Direct switcher: Home + pages 1-6, so nobody has to go back to the home screen to change page
+    function renderPageSwitch(d) {
+      const nums = TAB_ORDER.map((k, i) => {
+        const on = k === currentTab;
+        return `<button type="button" class="ps-btn${on ? ' active' : ''}"${on ? ' aria-current="page"' : ''} aria-label="${escapeHtml(d.tabs[k])}" title="${escapeHtml(d.tabs[k])}" onclick="switchTab('${k}')"><span class="ps-ico" aria-hidden="true">${HOME_ICONS[k]}</span><span class="ps-num">${i + 1}</span></button>`;
+      }).join('');
+      return `<nav class="page-switch" aria-label="${escapeHtml(d.navLabel)}"><button type="button" class="ps-btn ps-home" aria-label="${escapeHtml(d.homeShort)}" title="${escapeHtml(d.homeShort)}" onclick="goHome()">${HOME_GLYPH}</button>${nums}</nav>`;
+    }
+
     function renderHome(d) {
       const tmp = document.createElement('div');
       tmp.innerHTML = d.pages.hvad;
       const hero = tmp.querySelector('.hero-card');
       const h = hero ? hero.querySelector('h2') : null;
-      const p = hero ? hero.querySelector('p.lead') : null;
+      const pts = hero ? hero.querySelector('ul.hero-points') : null;
       const tiles = TAB_ORDER.map(k => `
           <button type="button" class="home-tile" onclick="switchTab('${k}')">
             <span class="home-tile-ico">${HOME_ICONS[k]}</span>
@@ -2521,7 +2602,7 @@
           <h2 class="sec-title" id="home-title" tabindex="-1">${h ? h.innerHTML : ''}</h2>
           <nav class="home-grid" aria-label="${escapeHtml(d.navLabel)}">${tiles}
           </nav>
-          <p class="lead">${p ? p.innerHTML : ''}</p>
+          ${pts ? pts.outerHTML : ''}
         </div>
       `;
     }
@@ -2594,18 +2675,42 @@
       }, 60);
     }
 
+    // Fixed bar at the bottom of the screen: the way back after any jump made by a link in the text
+    function updateReturnBar() {
+      const d = DATA[currentLang] || DATA.is;
+      const returnBar = document.getElementById('return-bar');
+      if (!returnBar) return;
+      const show = currentView === 'page' && !!shortcutReturn && !!d.tabs[shortcutReturn.tab];
+      const label = show && shortcutReturn.samePage
+        ? d.backHere
+        : (show ? d.backPrefix + ' ' + d.tabs[shortcutReturn.tab] : '');
+      returnBar.innerHTML = show
+        ? `<button type="button" class="return-btn" onclick="returnFromShortcut()">${ICONS.arrowLeft} <span>${escapeHtml(label)}</span></button>`
+        : '';
+      returnBar.classList.toggle('hidden', !show);
+      document.body.classList.toggle('has-return-bar', show);
+    }
+
     function goToTriage() {
       const el = document.getElementById('triage-vidbrogd');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!el) return;
+      shortcutReturn = { tab: currentTab, scrollY: window.scrollY || 0, samePage: true };
+      updateReturnBar();
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function returnFromShortcut() {
       if (!shortcutReturn) return;
       const target = shortcutReturn;
       shortcutReturn = null;
+      if (target.samePage && target.tab === currentTab && currentView === 'page') {
+        updateReturnBar();
+        window.scrollTo(0, target.scrollY || 0);
+        return;
+      }
       switchTab(target.tab, true, false);
       setTimeout(() => {
-        window.scrollTo({ top: target.scrollY || 0, behavior: 'smooth' });
+        window.scrollTo(0, target.scrollY || 0);
       }, 30);
     }
 
@@ -2752,6 +2857,7 @@
         menuLabel: 'Valmynd',
         homeLabel: 'Viti – Forsíða',
         homeShort: 'Forsíða',
+        backHere: 'Til baka þangað sem þú varst',
         readMore: 'Lesa meira',
         backPrefix: 'Til baka í',
         navLabel: 'Flokkar',
@@ -2909,7 +3015,11 @@
             <div class="hero-card">
               ${HERO_ILLUSTRATION}
               <h2 class="sec-title">Byrjaðu hér: Unglingurinn minn er að stunda sjálfsskaða</h2>
-              <p class="lead">Ekki er þörf að finna út úr öllu og lesa allt sem þú getur fundið um sjálfsskaða í dag. Það er gagnlegt að sækja sér upplýsingar, t.d. hjá fagfólki, á netinu og hjá aðstandendum annarra unglinga sem stunda eða hafa stundað sjálfsskaða. Þetta app er hugsað sem stuðningur við foreldra og forráðamenn unglinga sem skaða sig – hvort sem verið er að bíða eftir aðstoð eða til að rifja upp ráð fagaðila.</p>
+              <ul class="clean-list hero-points">
+                <li>Ekki er þörf að finna út úr öllu og lesa allt sem þú getur fundið um sjálfsskaða í dag.</li>
+                <li>Það er gagnlegt að sækja sér upplýsingar, t.d. hjá fagfólki, á netinu og hjá aðstandendum annarra unglinga sem stunda eða hafa stundað sjálfsskaða.</li>
+                <li>Þetta app er hugsað sem stuðningur við foreldra og forráðamenn unglinga sem skaða sig – hvort sem verið er að bíða eftir aðstoð eða til að rifja upp ráð fagaðila.</li>
+              </ul>
               <div class="hero-links">
                 <button type="button" class="btn btn-primary" onclick="jumpToTab('leita')">${ICONS.beacon} Hvert á að leita?</button>
                 <button type="button" class="btn btn-outline" onclick="jumpToTab('vidbrogd')">Fyrstu viðbrögð</button>
@@ -2994,7 +3104,10 @@
           samskipti: `
             <div class="card stack">
               <h2 class="sec-title">Hvað segi ég?</h2>
-              <p class="lead">Lykillinn er að viðurkenna og staðfesta upplifun eða tilfinningar unglingsins: að sýna að þú skiljir líðanina þótt þú samþykkir ekki sjálfsskaðann. Sumir unglingar – til dæmis unglingar með ADHD eða einhverfu – eiga auðveldara með að tala hlið við hlið (t.d. í bíl) eða skriflega.</p>
+              <ul class="clean-list hero-points">
+                <li>Lykillinn er að viðurkenna og staðfesta upplifun eða tilfinningar unglingsins: að sýna að þú skiljir líðanina þótt þú samþykkir ekki sjálfsskaðann.</li>
+                <li>Sumir unglingar – til dæmis unglingar með ADHD eða einhverfu – eiga auðveldara með að tala hlið við hlið (t.d. í bíl) eða skriflega.</li>
+              </ul>
             </div>
 
             <div class="callout callout-primary">
@@ -3279,6 +3392,7 @@
         menuLabel: 'Menu',
         homeLabel: 'Viti – Home',
         homeShort: 'Home',
+        backHere: 'Back to where you were',
         readMore: 'Read more',
         backPrefix: 'Back to',
         navLabel: 'Sections',
@@ -3436,7 +3550,11 @@
             <div class="hero-card">
               ${HERO_ILLUSTRATION}
               <h2 class="sec-title">Start here: My teen is self-harming</h2>
-              <p class="lead">You do not have to figure everything out or read everything you can find about self-harm today. It can be helpful to gather information, e.g. from professionals, online, and from relatives of other teens who self-harm or have self-harmed. This app is designed to support parents and guardians of teens who self-harm – whether you are waiting for help or reviewing advice from professionals.</p>
+              <ul class="clean-list hero-points">
+                <li>You do not have to figure everything out or read everything you can find about self-harm today.</li>
+                <li>It can be helpful to gather information, e.g. from professionals, online, and from relatives of other teens who self-harm or have self-harmed.</li>
+                <li>This app is designed to support parents and guardians of teens who self-harm – whether you are waiting for help or reviewing advice from professionals.</li>
+              </ul>
               <div class="hero-links">
                 <button type="button" class="btn btn-primary" onclick="jumpToTab('leita')">${ICONS.beacon} Where to get help</button>
                 <button type="button" class="btn btn-outline" onclick="jumpToTab('vidbrogd')">First response</button>
@@ -3521,7 +3639,10 @@
           samskipti: `
             <div class="card stack">
               <h2 class="sec-title">What do I say?</h2>
-              <p class="lead">The key is to acknowledge and validate your teen’s experience or feelings: showing you understand how they feel even when you do not approve of self-harm. Some teens – including teens with ADHD or autism – find it easier to talk side by side (e.g., in the car) or in writing.</p>
+              <ul class="clean-list hero-points">
+                <li>The key is to acknowledge and validate your teen’s experience or feelings: showing you understand how they feel even when you do not approve of self-harm.</li>
+                <li>Some teens – including teens with ADHD or autism – find it easier to talk side by side (e.g., in the car) or in writing.</li>
+              </ul>
             </div>
 
             <div class="callout callout-primary">
@@ -3806,6 +3927,7 @@
         menuLabel: 'Menu',
         homeLabel: 'Viti – Strona główna',
         homeShort: 'Strona główna',
+        backHere: 'Wróć do poprzedniego miejsca',
         readMore: 'Czytaj więcej',
         backPrefix: 'Wróć:',
         navLabel: 'Sekcje',
@@ -3964,7 +4086,11 @@
             <div class="hero-card">
               ${HERO_ILLUSTRATION}
               <h2 class="sec-title">Zacznij tutaj: Mój nastolatek się samookalecza</h2>
-              <p class="lead">Nie musisz dzisiaj wszystkiego rozgryźć ani przeczytać wszystkiego, co znajdziesz o samookaleczaniu. Warto szukać informacji, np. u specjalistów, w internecie oraz u bliskich innych nastolatków, którzy się samookaleczają lub robili to wcześniej. Ta aplikacja została stworzona jako wsparcie dla rodziców i opiekunów nastolatków, którzy się samookaleczają – zarówno dla osób czekających na pomoc, jak i chcących przypomnieć sobie zalecenia specjalistów.</p>
+              <ul class="clean-list hero-points">
+                <li>Nie musisz dzisiaj wszystkiego rozgryźć ani przeczytać wszystkiego, co znajdziesz o samookaleczaniu.</li>
+                <li>Warto szukać informacji, np. u specjalistów, w internecie oraz u bliskich innych nastolatków, którzy się samookaleczają lub robili to wcześniej.</li>
+                <li>Ta aplikacja została stworzona jako wsparcie dla rodziców i opiekunów nastolatków, którzy się samookaleczają – zarówno dla osób czekających na pomoc, jak i chcących przypomnieć sobie zalecenia specjalistów.</li>
+              </ul>
               <div class="hero-links">
                 <button type="button" class="btn btn-primary" onclick="jumpToTab('leita')">${ICONS.beacon} Gdzie szukać pomocy?</button>
                 <button type="button" class="btn btn-outline" onclick="jumpToTab('vidbrogd')">Pierwsza reakcja</button>
@@ -4049,7 +4175,10 @@
           samskipti: `
             <div class="card stack">
               <h2 class="sec-title">Co powiedzieć?</h2>
-              <p class="lead">Kluczem jest uznanie i potwierdzenie przeżyć lub uczuć nastolatka: pokazanie, że rozumiesz jego samopoczucie, nawet jeśli nie akceptujesz samookaleczania. Niektórym nastolatkom – na przykład nastolatkom z ADHD lub w spektrum autyzmu – łatwiej rozmawiać obok siebie (np. w samochodzie) lub pisemnie.</p>
+              <ul class="clean-list hero-points">
+                <li>Kluczem jest uznanie i potwierdzenie przeżyć lub uczuć nastolatka: pokazanie, że rozumiesz jego samopoczucie, nawet jeśli nie akceptujesz samookaleczania.</li>
+                <li>Niektórym nastolatkom – na przykład nastolatkom z ADHD lub w spektrum autyzmu – łatwiej rozmawiać obok siebie (np. w samochodzie) lub pisemnie.</li>
+              </ul>
             </div>
 
             <div class="callout callout-primary">
@@ -4988,11 +5117,9 @@
           backBar.innerHTML = '';
           backBar.classList.add('hidden');
         } else {
-          const homeBtn = `<button type="button" class="btn-back" onclick="goHome()">${ICONS.arrowLeft} <span>${escapeHtml(d.homeShort)}</span></button>`;
-          const retBtn = (shortcutReturn && d.tabs[shortcutReturn.tab])
-            ? `<button type="button" class="btn-back" onclick="returnFromShortcut()">${ICONS.arrowLeft} <span>${escapeHtml(d.backPrefix)} ${escapeHtml(d.tabs[shortcutReturn.tab])}</span></button>`
-            : '';
-          backBar.innerHTML = `<div class="page-nav-row">${homeBtn}${retBtn}</div><h1 class="page-title" id="page-title" tabindex="-1">${escapeHtml(d.tabs[currentTab])}</h1>`;
+          const homeBtn = renderPageSwitch(d);
+          const retBtn = '';   // the way back now lives in the fixed bar at the bottom of the screen
+          backBar.innerHTML = `${homeBtn}${retBtn ? `<div class="page-nav-row">${retBtn}</div>` : ''}<h1 class="page-title" id="page-title" tabindex="-1">${escapeHtml(d.tabs[currentTab])}</h1>`;
           backBar.classList.remove('hidden');
         }
       }
@@ -5004,11 +5131,13 @@
           bottomNav.classList.add('hidden');
         } else {
           const nextTab = TAB_ORDER[TAB_ORDER.indexOf(currentTab) + 1];
-          bottomNav.innerHTML = `<button type="button" class="btn-back" onclick="goHome()">${ICONS.arrowLeft} <span>${escapeHtml(d.homeShort)}</span></button>`
-            + (nextTab ? `<button type="button" class="btn-next" onclick="switchTab('${nextTab}')"><span>${escapeHtml(d.tabs[nextTab])}</span> ${ICONS.arrowLeft}</button>` : '');
+          bottomNav.innerHTML = (nextTab ? `<button type="button" class="btn-next" onclick="switchTab('${nextTab}')"><span>${escapeHtml(d.tabs[nextTab])}</span> ${ICONS.arrowLeft}</button>` : '')
+            + renderPageSwitch(d);
           bottomNav.classList.remove('hidden');
         }
       }
+
+      updateReturnBar();
 
       const appEl = document.getElementById('app-content');
       appEl.innerHTML = isHome ? renderHome(d) : d.pages[currentTab];
@@ -5016,6 +5145,11 @@
         // The welcome box now lives on the home screen
         const heroOnPage = appEl.querySelector('.hero-card');
         if (heroOnPage) heroOnPage.remove();
+      }
+      if (!isHome) {
+        const firstH = appEl.querySelector('h2.sec-title');
+        const plainTitle = String(d.tabs[currentTab] || '').replace(/^\d+\.\s*/, '').trim();
+        if (firstH && firstH.textContent.trim() === plainTitle) firstH.remove();
       }
 
       if (savedVentText !== null) {
