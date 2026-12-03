@@ -1436,6 +1436,54 @@
     }
 
     /* Footer */
+    /* =========================================================================
+       Foldable sections (v14): the heading is the button that opens/closes
+       ========================================================================= */
+    .fold-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex: 1;
+      width: 100%;
+      min-height: 44px;
+      margin: 0;
+      padding: 0.2rem 0;
+      background: none;
+      border: 0;
+      border-radius: 8px;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      line-height: inherit;
+      cursor: pointer;
+    }
+    .fold-label {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex: 1;
+      min-width: 0;
+    }
+    .fold-chev {
+      flex: none;
+      width: 1.3rem;
+      height: 1.3rem;
+      color: var(--text-muted);
+      transition: transform 0.15s ease;
+    }
+    .fold-btn:hover .fold-chev { color: var(--primary); }
+    .fold-btn[aria-expanded="true"] .fold-chev { transform: rotate(180deg); }
+    .fold-head h3.sub-title, .fold-head h2.sec-title { flex: 1; min-width: 0; }
+    .is-folded > *:not(.fold-head):not(.fold-keep) { display: none !important; }
+    .is-folded > .fold-head,
+    .is-folded > .fold-head .sub-title,
+    .is-folded > .fold-head .sec-title,
+    .is-folded > .fold-head .comm-situation { margin-bottom: 0 !important; }
+    .card.is-folded, .callout.is-folded, .comm-card.is-folded { padding-top: 0.55rem; padding-bottom: 0.55rem; }
+    .footer-fold .fold-inline-body { display: block; }
+    @media (prefers-reduced-motion: reduce) { .fold-chev { transition: none; } }
+
     footer.app-footer {
       margin-top: 2rem;
       padding-top: 1.25rem;
@@ -2280,6 +2328,7 @@
       setTimeout(() => {
         const card = document.getElementById('comm-card-3');
         if (card) {
+          openFoldFor(card);
           card.scrollIntoView({ behavior: 'smooth', block: 'start' });
           card.classList.add('highlight');
           setTimeout(() => card.classList.remove('highlight'), 1800);
@@ -2670,7 +2719,7 @@
             </div>
 
             <div class="callout callout-primary">
-              <h3 class="sub-title">Notaðu OG í staðinn fyrir EN</h3>
+              <h3 class="sub-title" data-fold="none">Notaðu OG í staðinn fyrir EN</h3>
               <p class="lead">Orðið „en“ þurrkar oft út það sem kom á undan. Prófaðu frekar: <em>„Ég sé að þér líður illa OG ég vil hjálpa þér að vera örugg/ur.“</em></p>
             </div>
 
@@ -2816,7 +2865,7 @@
             </div>
 
             <div class="card stack">
-              <h3 class="sub-title">Merki um að áhættan sé að aukast</h3>
+              <h3 class="sub-title" data-fold="none">Merki um að áhættan sé að aukast</h3>
               <p class="lead"><strong>Flest þessara merkja þýða sjaldan bráða hættu ein og sér</strong> – horfðu á heildarmyndina og breytingar frá því sem er venjulegt. <strong>Nýleg sjálfsvígstilraun eða leit að leiðum til að enda líf sitt krefst þó alltaf tafarlausra viðbragða.</strong></p>
               <ul class="clean-list">
                 <li><strong>Tíðari eða alvarlegri sjálfsskaði</strong> eða hættulegri aðferðir.</li>
@@ -3187,7 +3236,7 @@
             </div>
 
             <div class="callout callout-primary">
-              <h3 class="sub-title">Use AND instead of BUT</h3>
+              <h3 class="sub-title" data-fold="none">Use AND instead of BUT</h3>
               <p class="lead">The word “but” often erases what came before it. Try instead: <em>“I see that you are hurting AND I want to help keep you safe.”</em></p>
             </div>
 
@@ -3333,7 +3382,7 @@
             </div>
 
             <div class="card stack">
-              <h3 class="sub-title">Signs that risk may be increasing</h3>
+              <h3 class="sub-title" data-fold="none">Signs that risk may be increasing</h3>
               <p class="lead"><strong>Most of these signs rarely mean immediate danger on their own</strong> – look at the overall picture and changes from what is usual. <strong>However, a recent suicide attempt or searching for ways to end their life always requires immediate action.</strong></p>
               <ul class="clean-list">
                 <li><strong>More frequent or severe self-harm</strong> or more dangerous methods.</li>
@@ -3705,7 +3754,7 @@
             </div>
 
             <div class="callout callout-primary">
-              <h3 class="sub-title">Używaj „I” zamiast „ALE”</h3>
+              <h3 class="sub-title" data-fold="none">Używaj „I” zamiast „ALE”</h3>
               <p class="lead">Słowo „ale” często przekreśla to, co zostało powiedziane wcześniej. Spróbuj raczej: <em>„Widzę, że cierpisz I chcę pomóc Ci zadbać o bezpieczeństwo.”</em></p>
             </div>
 
@@ -3851,7 +3900,7 @@
             </div>
 
             <div class="card stack">
-              <h3 class="sub-title">Oznaki rosnącego ryzyka</h3>
+              <h3 class="sub-title" data-fold="none">Oznaki rosnącego ryzyka</h3>
               <p class="lead"><strong>Większość tych sygnałów sama w sobie rzadko oznacza bezpośrednie zagrożenie</strong> – patrz na cały obraz i zmiany w stosunku do codziennego zachowania. <strong>Jednak niedawna próba samobójcza lub szukanie sposobów na odebranie sobie życia zawsze wymaga natychmiastowej reakcji.</strong></p>
               <ul class="clean-list">
                 <li><strong>Częstsze lub poważniejsze samookaleczanie</strong> albo bardziej niebezpieczne metody.</li>
@@ -4561,6 +4610,7 @@
       document.getElementById('ui-footer-disclaimer').innerHTML = d.footerDisclaimer;
       document.getElementById('ui-last-reviewed').textContent = d.lastReviewed;
       document.getElementById('ui-clear-label').textContent = d.clearBtn;
+      applyFolds();
 
       // SOS Modal (red ONLY on 112, sea-blue on 1700/Poison Control)
       const m = d.modal;
@@ -4597,14 +4647,126 @@
       `;
     }
 
+    /* =========================================================================
+       Foldable sections (v14)
+       Headings become buttons. Safety content is never folded: the first box
+       of each tab, the triage tables, the home-safety checklist, and headings
+       marked data-fold="none". Open/closed state lives in memory only.
+       ========================================================================= */
+    const foldState = {};
+    const FOLD_CHEVRON = '<svg class="fold-chev" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+
+    function foldSetOpen(box, btn, open) {
+      box.classList.toggle('is-folded', !open);
+      if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function toggleFold(btn) {
+      const box = btn.closest('[data-fold-key]');
+      if (!box) return;
+      const open = box.classList.contains('is-folded');
+      foldState[box.dataset.foldKey] = open;
+      foldSetOpen(box, btn, open);
+      if (open && box.id === 'parent-stress-container') renderParentStressChartOnly();
+    }
+
+    function openFoldFor(el) {
+      const box = el && el.closest('[data-fold-key]');
+      if (!box) return;
+      foldState[box.dataset.foldKey] = true;
+      foldSetOpen(box, box.querySelector('.fold-btn'), true);
+      if (box.id === 'parent-stress-container') renderParentStressChartOnly();
+    }
+
+    function makeFoldBtn(labelNodeSource) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fold-btn';
+      btn.setAttribute('onclick', 'toggleFold(this)');
+      const label = document.createElement('span');
+      label.className = 'fold-label';
+      while (labelNodeSource.firstChild) label.appendChild(labelNodeSource.firstChild);
+      btn.appendChild(label);
+      btn.insertAdjacentHTML('beforeend', FOLD_CHEVRON);
+      return btn;
+    }
+
+    function applyFooterFold() {
+      const f = document.getElementById('ui-footer-disclaimer');
+      if (!f || f.querySelector('.fold-btn')) return;
+      const strong = f.firstChild;
+      if (!strong || strong.nodeType !== 1 || strong.tagName !== 'STRONG') return;
+      const body = document.createElement('span');
+      body.className = 'fold-inline-body';
+      let n = strong.nextSibling;
+      while (n && !(n.nodeType === 1 && n.tagName === 'BR')) {
+        const nx = n.nextSibling;
+        body.appendChild(n);
+        n = nx;
+      }
+      if (n) n.remove();
+      strong.textContent = strong.textContent.replace(/:\s*$/, '');
+      const wrap = document.createElement('div');
+      wrap.className = 'footer-fold';
+      wrap.dataset.foldKey = 'footer:about';
+      const head = document.createElement('div');
+      head.className = 'fold-head';
+      const holder = document.createElement('span');
+      f.insertBefore(wrap, strong);
+      holder.appendChild(strong);
+      head.appendChild(makeFoldBtn(holder));
+      wrap.appendChild(head);
+      wrap.appendChild(body);
+      foldSetOpen(wrap, head.firstChild, foldState['footer:about'] === true);
+    }
+
+    function applyFolds() {
+      const app = document.getElementById('app-content');
+      if (app) {
+        const boxes = Array.from(app.children).filter(el => el.matches('.card, .callout, .callout-calm-meds, .hero-card, .comm-card'));
+        boxes.forEach((box, idx) => {
+          if (box.querySelector('.fold-btn')) return;
+          const head = box.querySelector('h2.sec-title, h3.sub-title, .comm-situation');
+          if (!head) return;
+          const fixed = idx === 0 || box.classList.contains('hero-card') || /^triage-/.test(box.id)
+            || head.dataset.fold === 'none' || !!box.querySelector('#checklist-container');
+          if (fixed) { box.classList.remove('is-folded'); return; }
+          let top = head;
+          while (top.parentElement && top.parentElement !== box) top = top.parentElement;
+          top.classList.add('fold-head');
+          let prev = top.previousElementSibling;
+          while (prev) { prev.classList.add('fold-keep'); prev = prev.previousElementSibling; }
+          const btn = makeFoldBtn(head);
+          head.appendChild(btn);
+          if (head.classList.contains('comm-situation')) {
+            head.setAttribute('role', 'heading');
+            head.setAttribute('aria-level', '3');
+          }
+          const key = currentTab + ':' + (box.id || idx);
+          box.dataset.foldKey = key;
+          const open = (key in foldState) ? foldState[key] : (box.id === 'comm-card-3');
+          foldSetOpen(box, btn, open);
+        });
+      }
+      applyFooterFold();
+    }
+
+    function initFoldObserver() {
+      const main = document.querySelector('main.container');
+      if (!main || !window.MutationObserver) return;
+      new MutationObserver(() => applyFolds()).observe(main, { childList: true, subtree: true });
+    }
+
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', () => {
         renderApp();
         updateStickyMenuVisibility();
+        initFoldObserver();
       });
     } else {
       renderApp();
       updateStickyMenuVisibility();
+      initFoldObserver();
     }
   </script>
 </body>
