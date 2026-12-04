@@ -664,6 +664,7 @@
       scroll-margin-top: 76px;
     }
 
+    .comm-say { display: block; margin-top: 0.15rem; }
     .comm-urgent-note {
       display: block;
       margin-top: 0.4rem;
@@ -3046,7 +3047,7 @@
           {
             cls: 'is-routine',
             label: 'Ef unglingurinn skaðar sig eða hugsar um að vilja ekki lifa, en hefur ekki hugsað um leiðir til að deyja → Heilsugæslan sem fyrst eða 1700',
-            desc: 'Þetta er algengasta staðan. Pantaðu tíma á heilsugæslunni sem fyrst, hringdu í 1700 (símaráðgjöf heilsugæslunnar, opin allan sólarhringinn) eða hafðu samband við skólahjúkrunarfræðing. Heilsugæslan metur stöðuna og getur vísað áfram ef þörf er á. Þú mátt hringja þótt þú sért ekki viss um að þetta sé nógu alvarlegt.',
+            desc: 'Þetta er algengasta staðan. Pantaðu tíma á heilsugæslunni sem fyrst, hringdu í 1700 (símaráðgjöf heilsugæslunnar, opin allan sólarhringinn) eða hafðu samband við skólahjúkrunarfræðing. Þú mátt hringja þótt þú sért ekki viss um að þetta sé nógu alvarlegt. Sá sem svarar hjálpar þér að meta stöðuna og heilsugæslan getur vísað áfram ef þörf er á.',
             calls: [
               { label: 'Símaráðgjöf 1700 (24/7)', tel: '1700', cls: 'blue' }
             ]
@@ -3214,10 +3215,10 @@
               <p class="lead"><a href="#" onclick="goToTriage(); return false;"><strong>Blæðir mikið eða hefur unglingurinn tekið inn lyf? Sjáðu strax hvert á að leita.</strong></a></p>
               <p class="lead">Þegar þú uppgötvar að unglingurinn þinn er að skaða sig getur þetta hjálpað:</p>
               <ul class="clean-list">
-                <li><strong>Vertu róleg/ur og dæmdu ekki:</strong> Unglingurinn þarf að finna að hann geti talað við þig án þess að vera dæmdur.</li>
+                <li><strong>Vertu róleg/ur og dæmdu ekki:</strong> Unglingurinn þarf að finna að hann geti talað við þig án þess að vera dæmdur og án þess að þínar tilfinningar verði að miðpunkti samtalsins.</li>
                 <li><strong>Sýndu líðaninni áhuga:</strong> Spyrðu frekar hvernig honum líður heldur en að yfirheyra hann um sárin.</li>
                 <li><strong>Bjóddu aðstoð við sárið:</strong> Spyrðu hvort þú megir líta á það. Ef blæðir skaltu þrýsta hreinum klút þétt á sárið – sjá hvert á að leita hér fyrir neðan.</li>
-                <li><strong>Ekki krefjast loforðs:</strong> Unglingurinn er kannski ekki tilbúinn að hætta sjálfsskaðanum strax.</li>
+                <li><strong>Ekki krefjast loforðs um að unglingurinn hætti:</strong> Unglingurinn kann mögulega ekki aðrar leiðir til að líða betur og er kannski ekki tilbúinn að hætta sjálfsskaðanum strax.</li>
                 <li><strong>Ef þú hefur áhyggjur af sjálfsvígshugsunum:</strong> Spyrðu beint. <a href="#" onclick="goToCard3(); return false;">Svona gerirðu það</a>.</li>
               </ul>
             </div>
@@ -3288,17 +3289,23 @@
                 <div class="comm-good-title">${ICONS.speech} Prófaðu að segja</div>
                 <div class="comm-good-text">
                   „Þegar fólki líður svona illa fær það stundum hugsanir um að vilja ekki lifa lengur. Hefur þú fengið svoleiðis hugsanir?“
-                  <span class="comm-followup">Ef svarið er já: „Takk fyrir að segja mér þetta. Ég er hér.“ Spyrðu síðan rólega: „Hefurðu hugsað um leiðir til að deyja?“</span>
-                  <span class="comm-urgent-note">Ef unglingurinn hefur hugsað um leiðir til að deyja: hringdu strax í <a href="tel:1700">1700</a> (opið allan sólarhringinn) eða farðu á næstu bráðamóttöku (ef í þjónustu hjá BUGL: <a href="tel:5434300">543 4300</a> virka daga kl. 8–15:30).</span>
-                  <span class="comm-next-note">Ef ekki: heilsugæslan sem fyrst eða <a href="tel:1700">1700</a>.</span>
+                  <span class="comm-followup">Ef svarið er já, eða ef unglingurinn segir sjálfur að hann vilji deyja:</span>
+                  <span class="comm-say">„Takk fyrir að segja mér þetta.“</span>
+                  <span class="comm-followup">Spyrðu síðan rólega:</span>
+                  <span class="comm-say">„Hefurðu hugsað um leiðir til að deyja?“</span>
+                  <span class="comm-urgent-note">Ef unglingurinn svarar játandi:</span>
+                  <span class="comm-say">„Ég tek þetta alvarlega og ég er hér. Við finnum hjálp saman.“</span>
+                  <span class="comm-urgent-note">Hringdu strax í <a href="tel:1700">1700</a> (opið allan sólarhringinn) eða farið á næstu bráðamóttöku (ef í þjónustu hjá BUGL: <a href="tel:5434300">543 4300</a> virka daga kl. 8–15:30). Vertu hjá unglingnum.</span>
+                  <span class="comm-next-note">Þú þarft ekki að meta hættuna ein/n. Fagfólkið metur stöðuna og segir þér hvað á að gera næst.</span>
+                  <span class="comm-next-note">Ef ekki: segðu það sama og pantaðu tíma á heilsugæslunni sem fyrst eða hringdu í <a href="tel:1700">1700</a>.</span>
                 </div>
-                <div class="comm-why"><strong>Hvers vegna þetta getur hjálpað:</strong> Að spyrja beint eykur ekki hættuna og hjálpar þér að meta hversu hratt þarf að leita hjálpar. Haltu ró þinni og ekki flýta þér að hughreysta eða rökræða. Nei þýðir ekki endilega að allt sé í lagi. Ef þú hefur enn áhyggjur skaltu spyrja aftur seinna og hafa samband við heilsugæsluna eða 1700.</div>
+                <div class="comm-why"><strong>Hvers vegna þetta getur hjálpað:</strong> Að spyrja beint eykur ekki hættuna og hjálpar þér að vita hversu hratt þarf að leita hjálpar. Haltu ró þinni og ekki flýta þér að hughreysta eða rökræða. Nei þýðir ekki endilega að allt sé í lagi. Ef þú hefur enn áhyggjur skaltu spyrja aftur seinna og hafa samband við heilsugæsluna eða 1700.</div>
               </div>
               <div class="comm-avoid">Í stað þess að segja: „Þú ert ekki að hugsa um að gera þér neitt, er það?“ – slíkar spurningar kalla frekar á nei.</div>
             </div>
 
             <div class="comm-card">
-              <div class="comm-situation">4. Viðgerð eftir erfið viðbrögð</div>
+              <div class="comm-situation">4. Að tengjast aftur eftir erfið viðbrögð</div>
               <div class="comm-quote">Þú brást illa við, reiddist eða varðst mjög hrædd/ur þegar þú komst að sjálfsskaðanum.</div>
               <div class="comm-good">
                 <div class="comm-good-title">${ICONS.speech} Prófaðu að segja</div>
@@ -3366,7 +3373,7 @@
 
             <div class="callout stack">
               <h3 class="sub-title">Vakandi, ekki á vakt</h3>
-              <p class="lead">Ekki leita í herberginu, ekki lesa símann og ekki leita að nýjum sárum – unglingum finnst slíkt eftirlit sjaldan hjálplegt og það getur brotið traust. Semjið frekar á rólegri stund um hvernig unglingurinn getur látið vita þegar honum líður illa (t.d. með ákveðnu tákni eða orði). <strong>Ef þú óttast bráða hættu, eða fagaðili hefur ráðlagt meira eftirlit, gengur öryggið fyrir: vertu þá hjá unglingnum og fjarlægðu það sem hann gæti skaðað sig með.</strong></p>
+              <p class="lead">Ekki leita í herberginu, ekki lesa símann og ekki leita að nýjum sárum – unglingum finnst slíkt eftirlit sjaldan hjálplegt og það getur brotið traust. Semjið frekar á rólegri stund um hvernig unglingurinn getur látið vita þegar honum líður illa (t.d. með ákveðnu tákni, orði eða SMS). <strong>Ef þú óttast bráða hættu, eða fagaðili hefur ráðlagt meira eftirlit, gengur öryggið fyrir: vertu þá hjá unglingnum og fjarlægðu það sem hann gæti skaðað sig með.</strong></p>
             </div>
 
             <div class="card stack">
@@ -3490,14 +3497,14 @@
         checklistItems: [
           { id: 'c1', text: 'Öll lyf (einnig parasetamól og íbúfen) eru læst inni og lyf unglingsins afhent daglega.' },
           { id: 'c2', text: 'Áfengi er læst inni, og skotvopn líka ef þau eru á heimilinu.' },
-          { id: 'c3', text: 'Skarpir hlutir sem auðvelt er að ná í (t.d. laus rakvélablöð), kveikjarar og eldspýtur hafa verið fjarlægð í samráði við unglinginn.' },
+          { id: 'c3', text: 'Beittir hlutir sem auðvelt er að ná í (t.d. laus rakvélablöð), kveikjarar og eldspýtur hafa verið fjarlægð í samráði við unglinginn.' },
           { id: 'c4', text: 'Mikilvæg símanúmer (112, 1700, Eitrunarmiðstöð 543 2222 og BUGL 543 4300 ef í þjónustu þar) eru vistuð í símanum.' },
           { id: 'c5', text: 'Við höfum rætt á rólegri stund hvað hjálpar og hvað gerir illt verra (minnisblað í viðbragðsáætlun hér að neðan).' },
-          { id: 'c6', text: 'Við höfum samið um hvernig unglingurinn lætur vita þegar honum líður illa (án eftirlits eða leitar í herbergi).' }
+          { id: 'c6', text: 'Við höfum talað um hvernig unglingurinn lætur vita þegar honum líður illa.' }
         ],
         prep: {
           title: 'Fyrir og eftir tímann hjá fagaðila',
-          intro: 'Þetta er til að hjálpa fagaðilanum að skilja stöðuna – ekki til að fylgjast með unglingnum. Athugaðu að barn á rétt á að vera haft með í ráðum frá 12 ára aldri. Það er eðlilegt að fagaðilinn hitti unglinginn einan. Frá 16 ára aldri fá foreldrar ekki sjálfkrafa allar upplýsingar. Ef unglingurinn er með ADHD eða einhverfu skaltu láta fagaðila vita af því. Það sem þú skrifar hér vistast sjálfkrafa í þessum vafra.',
+          intro: 'Þetta er til að hjálpa fagaðilanum að skilja stöðuna. Athugaðu að barn á rétt á að vera haft með í ráðum frá 12 ára aldri. Það er eðlilegt að fagaðilinn hitti unglinginn einan. Frá 16 ára aldri fá foreldrar ekki sjálfkrafa allar upplýsingar. Ef unglingurinn er með ADHD, einhverfu eða aðrar greiningar skaltu láta fagaðila vita af því. Það sem þú skrifar hér vistast sjálfkrafa í þessum vafra.',
           q1: 'Hvenær tókstu fyrst eftir sjálfsskaðanum?',
           q2: 'Hefur eitthvað breyst? (t.d. oftar, öðruvísi eða alvarlegra)',
           q3: 'Hvað virðist koma þessu af stað?',
@@ -3590,7 +3597,7 @@
           {
             cls: 'is-routine',
             label: 'If your teen self-harms or thinks about not wanting to live, but has not thought about ways to die → Health clinic (Heilsugæslan) as soon as possible, or 1700',
-            desc: 'This is the most common situation. Book an appointment at your local health clinic (Heilsugæslan) as soon as possible, call 1700 (open 24/7), or contact the school nurse. The health clinic assesses the situation and can refer you on if needed. You can call even if you are not sure it is serious enough.',
+            desc: 'This is the most common situation. Book an appointment at your local health clinic (Heilsugæslan) as soon as possible, call 1700 (open 24/7), or contact the school nurse. You can call even if you are not sure it is serious enough. The person who answers will help you assess the situation, and the health clinic can refer you on if needed.',
             calls: [
               { label: 'Health Helpline 1700 (24/7)', tel: '1700', cls: 'blue' }
             ]
@@ -3758,10 +3765,10 @@
               <p class="lead"><a href="#" onclick="goToTriage(); return false;"><strong>Heavy bleeding, or has your teen taken medication? See right away where to get help.</strong></a></p>
               <p class="lead">When you find out your teen is self-harming, these steps can help:</p>
               <ul class="clean-list">
-                <li><strong>Stay calm and do not judge:</strong> Your teen needs to feel they can talk to you without being judged.</li>
+                <li><strong>Stay calm and do not judge:</strong> Your teen needs to feel they can talk to you without being judged and without your feelings becoming the centre of the conversation.</li>
                 <li><strong>Focus on how they feel:</strong> Ask gently how they are feeling rather than interrogating them about wounds.</li>
                 <li><strong>Offer help with the wound:</strong> Ask if you may look at it. If it is bleeding, press a clean cloth firmly on the wound – see where to seek help below.</li>
-                <li><strong>Do not demand a promise:</strong> Your teen may not be ready to stop self-harming right away.</li>
+                <li><strong>Do not demand a promise to stop:</strong> Your teen may not know other ways to feel better and may not be ready to stop self-harming right away.</li>
                 <li><strong>If you are worried about suicidal thoughts:</strong> Ask directly. <a href="#" onclick="goToCard3(); return false;">Here is how</a>.</li>
               </ul>
             </div>
@@ -3832,9 +3839,15 @@
                 <div class="comm-good-title">${ICONS.speech} Try saying</div>
                 <div class="comm-good-text">
                   “When people feel this overwhelmed, they sometimes have thoughts about not wanting to live. Have you been having thoughts like that?”
-                  <span class="comm-followup">If yes: “Thank you for telling me. I am here.” Then ask calmly: “Have you thought about ways to die?”</span>
-                  <span class="comm-urgent-note">If your teen has thought about ways: call <a href="tel:1700">1700</a> (24/7) immediately or go to the nearest emergency department (if already in care at BUGL: <a href="tel:5434300">543 4300</a> weekdays 8:00–15:30).</span>
-                  <span class="comm-next-note">If not: health clinic (Heilsugæslan) as soon as possible, or <a href="tel:1700">1700</a>.</span>
+                  <span class="comm-followup">If yes, or if your teen says unasked that they want to die:</span>
+                  <span class="comm-say">“Thank you for telling me.”</span>
+                  <span class="comm-followup">Then ask calmly:</span>
+                  <span class="comm-say">“Have you thought about ways to die?”</span>
+                  <span class="comm-urgent-note">If your teen says yes:</span>
+                  <span class="comm-say">“I take this seriously and I am here. We will find help together.”</span>
+                  <span class="comm-urgent-note">Call <a href="tel:1700">1700</a> (24/7) immediately or go to the nearest emergency department (if already in care at BUGL: <a href="tel:5434300">543 4300</a> weekdays 8:00–15:30). Stay with your teen.</span>
+                  <span class="comm-next-note">You do not have to judge the danger alone. The professionals will assess the situation and tell you what to do next.</span>
+                  <span class="comm-next-note">If not: say the same, and book an appointment at your health clinic (Heilsugæslan) as soon as possible or call <a href="tel:1700">1700</a>.</span>
                 </div>
                 <div class="comm-why"><strong>Why this can help:</strong> Asking directly does not increase risk and helps you know how urgently to seek help. Stay calm and avoid rushing to reassure or argue. A no does not necessarily mean everything is fine. If you are still worried, ask again later and contact your health clinic or call 1700.</div>
               </div>
@@ -3842,7 +3855,7 @@
             </div>
 
             <div class="comm-card">
-              <div class="comm-situation">4. Repairing after a rough reaction</div>
+              <div class="comm-situation">4. Reconnecting after a rough reaction</div>
               <div class="comm-quote">You reacted hastily, got angry, or felt overwhelmed when you first found out.</div>
               <div class="comm-good">
                 <div class="comm-good-title">${ICONS.speech} Try saying</div>
@@ -3910,7 +3923,7 @@
 
             <div class="callout stack">
               <h3 class="sub-title">Attentive, not on guard duty</h3>
-              <p class="lead">Do not search their bedroom, read their phone, or search for new wounds – teens rarely find that kind of monitoring helpful and it can erode trust. Instead, agree during a calm moment on how your teen can let you know when they are struggling (such as sending a specific emoji or code word). <strong>If you fear immediate danger, or a professional has advised closer supervision, safety comes first: stay with your teen and remove anything they could use to hurt themselves.</strong></p>
+              <p class="lead">Do not search their bedroom, read their phone, or search for new wounds – teens rarely find that kind of monitoring helpful and it can erode trust. Instead, agree during a calm moment on how your teen can let you know when they are struggling (such as a specific emoji, a code word, or a text message). <strong>If you fear immediate danger, or a professional has advised closer supervision, safety comes first: stay with your teen and remove anything they could use to hurt themselves.</strong></p>
             </div>
 
             <div class="card stack">
@@ -4037,11 +4050,11 @@
           { id: 'c3', text: 'Easily accessible sharp objects (such as loose razor blades), lighters and matches have been removed in consultation with your teen.' },
           { id: 'c4', text: 'Emergency numbers (112, 1700, Poison Control 543 2222, and BUGL 543 4300 if already in care there) are saved in your phone.' },
           { id: 'c5', text: 'We have talked during a calm moment about what helps and what makes things worse (the note in the safety plan below).' },
-          { id: 'c6', text: 'We have agreed on how my teen can let me know when they are struggling (without monitoring or room searches).' }
+          { id: 'c6', text: 'We have talked about how my teen can let me know when they are struggling.' }
         ],
         prep: {
           title: 'Before and after your appointment with a professional',
-          intro: 'This helps the clinician understand the situation – not to monitor your teen. Note that a child has the right to be consulted from age 12, it is normal for a clinician to meet your teen alone, and from age 16 parents do not automatically receive all information. If your teen has ADHD or autism, let the clinician know. What you write here is saved automatically in this browser.',
+          intro: 'This helps the clinician understand the situation. Note that a child has the right to be consulted from age 12, it is normal for a clinician to meet your teen alone, and from age 16 parents do not automatically receive all information. If your teen has ADHD, autism, or other diagnoses, let the clinician know. What you write here is saved automatically in this browser.',
           q1: 'When did you first notice the self-harm?',
           q2: 'Has anything changed? (e.g., more often, different, or more severe)',
           q3: 'What seems to trigger it?',
@@ -4134,7 +4147,7 @@
           {
             cls: 'is-routine',
             label: 'Jeśli nastolatek samookalecza się lub myśli, że nie chce żyć, ale nie myślał o sposobach odebrania sobie życia → Przychodnia jak najszybciej lub 1700',
-            desc: 'To najczęstsza sytuacja. Umów wizytę w przychodni (Heilsugæslan) jak najszybciej, zadzwoń pod 1700 (czynny całą dobę) lub skontaktuj się z pielęgniarką szkolną. Przychodnia oceni sytuację i w razie potrzeby skieruje dalej. Możesz zadzwonić, nawet jeśli nie masz pewności, czy sprawa jest wystarczająco poważna.',
+            desc: 'To najczęstsza sytuacja. Umów wizytę w przychodni (Heilsugæslan) jak najszybciej, zadzwoń pod 1700 (czynny całą dobę) lub skontaktuj się z pielęgniarką szkolną. Możesz zadzwonić, nawet jeśli nie masz pewności, czy sprawa jest wystarczająco poważna. Osoba, która odbierze, pomoże Ci ocenić sytuację, a przychodnia w razie potrzeby skieruje dalej.',
             calls: [
               { label: 'Infolinia medyczna 1700 (24/7)', tel: '1700', cls: 'blue' }
             ]
@@ -4303,10 +4316,10 @@
               <p class="lead"><a href="#" onclick="goToTriage(); return false;"><strong>Silne krwawienie lub nastolatek zażył leki? Zobacz od razu, gdzie szukać pomocy.</strong></a></p>
               <p class="lead">Gdy odkryjesz, że Twój nastolatek się samookalecza, mogą pomóc te kroki:</p>
               <ul class="clean-list">
-                <li><strong>Zachowaj spokój i nie oceniaj:</strong> Nastolatek musi czuć, że może z Tobą porozmawiać bez oceniania.</li>
+                <li><strong>Zachowaj spokój i nie oceniaj:</strong> Nastolatek musi czuć, że może z Tobą porozmawiać bez oceniania i bez tego, by Twoje emocje stały się głównym tematem rozmowy.</li>
                 <li><strong>Zainteresuj się jego samopoczuciem:</strong> Pytaj łagodnie o to, jak się czuje, zamiast przesłuchiwać w sprawie ran.</li>
                 <li><strong>Zaoferuj pomoc przy ranie:</strong> Zapytaj, czy możesz na nią spojrzeć. Jeśli krwawi, mocno przyciśnij czystą ściereczkę do rany – zobacz poniżej, gdzie szukać pomocy.</li>
-                <li><strong>Nie żądaj obietnicy:</strong> Nastolatek może nie być gotowy od razu przestać się samookaleczać.</li>
+                <li><strong>Nie żądaj obietnicy, że nastolatek przestanie:</strong> Nastolatek może nie znać innych sposobów, by poczuć się lepiej, i może nie być gotowy od razu przestać się samookaleczać.</li>
                 <li><strong>Jeśli obawiasz się, że nastolatek ma myśli samobójcze:</strong> Zapytaj wprost. <a href="#" onclick="goToCard3(); return false;">Zobacz, jak to zrobić</a>.</li>
               </ul>
             </div>
@@ -4377,9 +4390,15 @@
                 <div class="comm-good-title">${ICONS.speech} Spróbuj powiedzieć</div>
                 <div class="comm-good-text">
                   „Kiedy ktoś czuje się tak źle, czasem pojawiają się myśli, że nie chce się już żyć. Czy miewasz takie myśli?”
-                  <span class="comm-followup">Jeśli odpowiedź brzmi tak: „Dziękuję, że mi to powiedziałeś/aś. Jestem przy Tobie”. Następnie zapytaj spokojnie: „Czy myślałeś/aś o sposobach odebrania sobie życia?”</span>
-                  <span class="comm-urgent-note">Jeśli nastolatek myślał o sposobach: zadzwoń natychmiast pod <a href="tel:1700">1700</a> (24/7) lub udaj się na najbliższy SOR (jeśli pod opieką BUGL: <a href="tel:5434300">543 4300</a> w dni robocze 8:00–15:30).</span>
-                  <span class="comm-next-note">Jeśli nie: przychodnia jak najszybciej lub <a href="tel:1700">1700</a>.</span>
+                  <span class="comm-followup">Jeśli odpowiedź brzmi tak albo nastolatek sam mówi, że chce umrzeć:</span>
+                  <span class="comm-say">„Dziękuję, że mi to powiedziałeś/aś”.</span>
+                  <span class="comm-followup">Następnie zapytaj spokojnie:</span>
+                  <span class="comm-say">„Czy myślałeś/aś o sposobach odebrania sobie życia?”</span>
+                  <span class="comm-urgent-note">Jeśli nastolatek odpowie twierdząco:</span>
+                  <span class="comm-say">„Traktuję to poważnie i jestem przy Tobie. Razem znajdziemy pomoc”.</span>
+                  <span class="comm-urgent-note">Zadzwoń natychmiast pod <a href="tel:1700">1700</a> (24/7) lub udajcie się na najbliższy SOR (jeśli pod opieką BUGL: <a href="tel:5434300">543 4300</a> w dni robocze 8:00–15:30). Zostań z nastolatkiem.</span>
+                  <span class="comm-next-note">Nie musisz samodzielnie oceniać zagrożenia. Specjaliści ocenią sytuację i powiedzą Ci, co robić dalej.</span>
+                  <span class="comm-next-note">Jeśli nie: powiedz to samo i umów wizytę w przychodni jak najszybciej lub zadzwoń pod <a href="tel:1700">1700</a>.</span>
                 </div>
                 <div class="comm-why"><strong>Dlaczego to może pomóc:</strong> Pytanie wprost nie zwiększa ryzyka i pomaga ocenić, jak pilna jest pomoc. Zachowaj spokój, nie spiesz się z pocieszaniem ani przekonywaniem. Odpowiedź „nie” nie musi oznaczać, że wszystko jest w porządku. Jeśli nadal się martwisz, zapytaj ponownie później i skontaktuj się z przychodnią lub zadzwoń pod 1700.</div>
               </div>
@@ -4387,7 +4406,7 @@
             </div>
 
             <div class="comm-card">
-              <div class="comm-situation">4. Naprawa po trudnej reakcji</div>
+              <div class="comm-situation">4. Odbudowa kontaktu po trudnej reakcji</div>
               <div class="comm-quote">Źle zareagowałeś/aś, wpadłeś/aś w złość lub panikę, gdy dowiedziałeś/aś się o samookaleczaniu.</div>
               <div class="comm-good">
                 <div class="comm-good-title">${ICONS.speech} Spróbuj powiedzieć</div>
@@ -4455,7 +4474,7 @@
 
             <div class="callout stack">
               <h3 class="sub-title">Uważny/a, ale nie na warcie</h3>
-              <p class="lead">Nie przeszukuj pokoju, nie przeglądaj telefonu i nie szukaj nowych ran – nastolatki rzadko uznają taką kontrolę za pomocną, a może ona podważyć zaufanie. Zamiast tego ustalcie w spokojnej chwili, jak nastolatek może dać Ci znać, gdy czuje się źle (np. wysyłając umówiony znak lub słowo). <strong>Jeśli obawiasz się bezpośredniego zagrożenia lub specjalista zalecił większy nadzór, bezpieczeństwo jest najważniejsze: zostań wtedy z nastolatkiem i usuń to, czym mógłby zrobić sobie krzywdę.</strong></p>
+              <p class="lead">Nie przeszukuj pokoju, nie przeglądaj telefonu i nie szukaj nowych ran – nastolatki rzadko uznają taką kontrolę za pomocną, a może ona podważyć zaufanie. Zamiast tego ustalcie w spokojnej chwili, jak nastolatek może dać Ci znać, gdy czuje się źle (np. umówionym znakiem, słowem lub SMS-em). <strong>Jeśli obawiasz się bezpośredniego zagrożenia lub specjalista zalecił większy nadzór, bezpieczeństwo jest najważniejsze: zostań wtedy z nastolatkiem i usuń to, czym mógłby zrobić sobie krzywdę.</strong></p>
             </div>
 
             <div class="card stack">
@@ -4582,11 +4601,11 @@
           { id: 'c3', text: 'Łatwo dostępne ostre przedmioty (np. luźne żyletki), zapalniczki i zapałki zostały usunięte w porozumieniu z nastolatkiem.' },
           { id: 'c4', text: 'Numery alarmowe (112, 1700, Centrum Zatruć 543 2222 oraz BUGL 543 4300, jeśli nastolatek jest tam pod opieką) są zapisane w telefonie.' },
           { id: 'c5', text: 'Porozmawialiśmy w spokojnej chwili o tym, co pomaga, a co pogarsza sytuację (notatka w planie bezpieczeństwa poniżej).' },
-          { id: 'c6', text: 'Ustaliliśmy, jak nastolatek może dać znać, gdy źle się czuje (bez nadzoru i przeszukiwania pokoju).' }
+          { id: 'c6', text: 'Rozmawialiśmy o tym, jak nastolatek może dać znać, gdy źle się czuje.' }
         ],
         prep: {
           title: 'Przed wizytą u specjalisty i po niej',
-          intro: 'To pomaga specjaliście lepiej zrozumieć sytuację – nie służy do kontrolowania nastolatka. Pamiętaj, że dziecko ma prawo być wysłuchane od ukończenia 12 lat, to normalne, iż specjalista rozmawia z nastolatkiem na osobności, a od ukończenia 16 lat rodzice nie otrzymują automatycznie wszystkich informacji. Jeśli nastolatek ma ADHD lub autyzm, poinformuj o tym specjalistę. To, co tu wpiszesz, zapisuje się automatycznie w tej przeglądarce.',
+          intro: 'To pomaga specjaliście lepiej zrozumieć sytuację. Pamiętaj, że dziecko ma prawo być wysłuchane od ukończenia 12 lat, to normalne, iż specjalista rozmawia z nastolatkiem na osobności, a od ukończenia 16 lat rodzice nie otrzymują automatycznie wszystkich informacji. Jeśli nastolatek ma ADHD, autyzm lub inne diagnozy, poinformuj o tym specjalistę. To, co tu wpiszesz, zapisuje się automatycznie w tej przeglądarce.',
           q1: 'Kiedy po raz pierwszy zauważyłeś/aś samookaleczanie?',
           q2: 'Czy coś się zmieniło? (np. częściej, inaczej lub poważniej)',
           q3: 'Co wydaje się to wywoływać?',
