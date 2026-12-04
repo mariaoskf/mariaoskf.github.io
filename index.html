@@ -2706,6 +2706,7 @@
       const hero = tmp.querySelector('.hero-card');
       const h = hero ? hero.querySelector('h2') : null;
       const pts = hero ? hero.querySelector('ul.hero-points') : null;
+      const a2hs = tmp.querySelector('#a2hs-card');
       const tiles = TAB_ORDER.map(k => `
           <button type="button" class="home-tile" onclick="switchTab('${k}')">
             <span class="home-tile-ico">${HOME_ICONS[k]}</span>
@@ -2725,6 +2726,7 @@
           ${renderFontSwitch(d)}
           ${pts ? pts.outerHTML : ''}
         </div>
+        ${a2hs ? a2hs.outerHTML : ''}
       `;
     }
 
@@ -3038,7 +3040,7 @@
         clearBtn: 'Eyða öllum gögnum úr þessum vafra',
         clearModal: {
           title: 'Eyða öllum gögnum?',
-          desc: 'Þetta eyðir gátlistanum, eigin setningum og aðstæðum, minnisblaðinu undir þrepi 4, álagsmæli, dagbók og mynd, baklandi og glósunum fyrir tímann hjá fagaðila úr þessum vafra. Ekki er hægt að afturkalla þetta.',
+          desc: 'Þetta eyðir gátlistanum, eigin setningum og aðstæðum, minnisblaði foreldris, álagsmæli, dagbók og mynd, baklandi og glósunum fyrir tímann hjá fagaðila úr þessum vafra. Ekki er hægt að afturkalla þetta.',
           cancel: 'Hætta við',
           confirm: 'Já, eyða öllu'
         },
@@ -3177,7 +3179,7 @@
               <p class="lead">Flestir unglingar sem skaða sig hætta því með tímanum. Góður stuðningur frá fjölskyldu og fagfólki hjálpar þeim á leiðinni. Bakslög eru algeng og þýða ekki að allt sé tapað. Áhættan á sjálfsvígi er samt raunveruleg og getur breyst hratt – ef þú hefur áhyggjur, <a href="#" onclick="goToCard3(); return false;"><strong>spyrðu beint</strong></a>.</p>
             </div>
 
-            <div class="callout callout-primary stack">
+            <div class="callout callout-primary stack" id="a2hs-card">
               <h3 class="sub-title">Vistaðu Vita á heimaskjáinn</h3>
               <p class="lead">Þú getur fest Vita á heimaskjá símans þíns svo hann opnist eins og smáforrit og ráðin séu alltaf við höndina þegar þú þarft á þeim að halda.</p>
               <ul class="clean-list">
@@ -3309,7 +3311,7 @@
             </div>
 
             <div class="comm-card">
-              <div class="comm-situation">7. Lokar sig inni og vill ekki hitta neinn</div>
+              <div class="comm-situation">7. Lokar sig inni og vill ekki tala</div>
               <div class="comm-quote">Unglingurinn lokar hurðinni og vill ekki tala.</div>
               <div class="comm-good">
                 <div class="comm-good-title">${ICONS.speech} Prófaðu að segja</div>
@@ -3339,12 +3341,12 @@
             <div class="card stack">
               <h3 class="sub-title">${ICONS.houseLock} Gátlisti: Öryggi heima</h3>
               <div id="checklist-container" class="check-list"></div>
+              <p class="muted"><strong>Tvö heimili:</strong> Ef unglingurinn býr á tveimur heimilum er mikilvægt að bæði heimilin fari yfir öryggið og deili viðbragðsáætluninni með vitund unglingsins (t.d. með því að taka skjáskot fyrir hitt heimilið).</p>
             </div>
 
             <div class="callout stack">
               <h3 class="sub-title">Vakandi, ekki á vakt</h3>
               <p class="lead">Ekki leita í herberginu, ekki lesa símann og ekki leita að nýjum sárum – unglingum finnst slíkt eftirlit sjaldan hjálplegt og það getur brotið traust. Semjið frekar á rólegri stund um hvernig unglingurinn getur látið vita þegar honum líður illa (t.d. með ákveðnu tákni eða orði). <strong>Ef þú óttast bráða hættu, eða fagaðili hefur ráðlagt meira eftirlit, gengur öryggið fyrir: vertu þá hjá unglingnum og fjarlægðu það sem hann gæti skaðað sig með.</strong></p>
-              <p class="muted"><strong>Tvö heimili:</strong> Ef unglingurinn býr á tveimur heimilum er mikilvægt að bæði heimilin fari yfir öryggið og deili viðbragðsáætluninni með vitund unglingsins (t.d. með því að taka skjáskot fyrir hitt heimilið).</p>
             </div>
 
             <div class="card stack">
@@ -3359,7 +3361,7 @@
               </ol>
 
               <div style="margin-top:0.85rem; padding-top:0.85rem; border-top:1px solid var(--border);">
-                <strong style="font-size:var(--fs-md);">Minnisblað foreldris (undir þrepi 4)</strong>
+                <strong style="font-size:var(--fs-md);">Minnisblað foreldris (tengist þrepi 4)</strong>
                 <p class="muted" style="margin-top:0.2rem; margin-bottom:0.4rem;">Skráðu það sem unglingurinn sagði á rólegri stund:</p>
 
                 <label class="field-label" style="color:var(--good-text);" for="inp-help">${ICONS.speech} Þetta hjálpar (t.d. sitja hjá í þögn, te, keyra rúnt)</label>
@@ -3422,7 +3424,7 @@
           foreldri: `
             <div class="callout stack">
               <h2 class="sec-title">Þú ert ekki ein/n</h2>
-              <p class="lead">Mörgum foreldrum verður mjög brugðið og þeir upplifa margs konar tilfinningar eins og reiði, hræðslu og vantrú þegar þeir komast að sjálfsskaða unglingsins síns. Síðar koma oft streita, kvíði og sektarkennd. Þessar tilfinningar eru algengar og segja ekki að þú sért slæmt foreldri. Að halda tengslum við unglinginn hjálpar honum að leita til þín. Það er auðveldara að veita stuðning þegar þú hefur sjálf/ur stuðning.</p>
+              <p class="lead">Mörgum foreldrum verður mjög brugðið og þeir upplifa margs konar tilfinningar eins og reiði, hræðslu og vantrú þegar þeir komast að sjálfsskaða unglingsins síns. Margir finna líka fyrir kvíða, sektarkennd, skömm og einangrun. Þessar tilfinningar eru algengar og segja ekki að þú sért slæmt foreldri. Að halda tengslum við unglinginn hjálpar honum að leita til þín. Það er auðveldara að veita stuðning þegar þú hefur sjálf/ur stuðning.</p>
             </div>
 
             <div class="card stack" id="parent-stress-container"></div>
@@ -3451,7 +3453,7 @@
             <div class="card stack" id="parent-journal-container"></div>
 
             <div class="card stack">
-              <h3 class="sub-title">Bjargráð fyrir þig og fjölskylduna</h3>
+              <h3 class="sub-title">Stuðningur fyrir þig og fjölskylduna</h3>
               <ul class="clean-list">
                 <li><strong>Hjálp fyrir þig sjálfa/n:</strong> Þetta getur vakið upp erfiðar tilfinningar og líðan. Heilsugæslan og <a href="tel:1700"><strong>1700</strong></a> eru líka fyrir þig, auk <a href="tel:1717"><strong>1717</strong></a>, Píetu (<a href="tel:1799"><strong>1799</strong></a>, 24/7) og Geðhjálpar (<a href="tel:5701700"><strong>570 1700</strong></a>, virka daga á dagtíma). Mörg stéttarfélög styrkja sálfræðiviðtöl.</li>
                 <li><strong>Segðu einhverjum sem þú treystir frá:</strong> Margir foreldrar draga sig í hlé vegna samviskubits eða skammar, en stuðningur skiptir miklu.</li>
@@ -3469,11 +3471,11 @@
           { id: 'c2', text: 'Áfengi og hugsanleg skotvopn eru læst inni.' },
           { id: 'c3', text: 'Skarpir hlutir sem auðvelt er að nota (t.d. laus rakvélablöð), kveikjarar og eldspýtur hafa verið fjarlægð úr aðgengi í samráði við unglinginn.' },
           { id: 'c4', text: 'Neyðarnúmer (112, 1700, Eitrunarmiðstöð 543 2222 og BUGL 543 4300 ef í þjónustu þar) eru vistuð í símanum.' },
-          { id: 'c5', text: 'Við höfum rætt á rólegri stund hvað hjálpar og hvað gerir illt verra (minnisblaðið undir þrepi 4).' },
+          { id: 'c5', text: 'Við höfum rætt á rólegri stund hvað hjálpar og hvað gerir illt verra (minnisblaðið sem tengist þrepi 4).' },
           { id: 'c6', text: 'Við höfum samið um hvernig unglingurinn lætur vita þegar honum líður illa (án eftirlits eða leitar í herbergi).' }
         ],
         prep: {
-          title: 'Fyrir og eftir tímann hjá fagaðila (vistast í vafranum)',
+          title: 'Fyrir og eftir tímann hjá fagaðila',
           intro: 'Þetta er til að hjálpa fagaðilanum að skilja stöðuna – ekki til að fylgjast með unglingnum. Athugaðu að barn á rétt á að vera haft með í ráðum frá 12 ára aldri, það er eðlilegt að fagaðilinn hitti unglinginn einan, og frá 16 ára aldri fá foreldrar ekki sjálfkrafa allar upplýsingar. Ef unglingurinn er með ADHD eða einhverfu skaltu láta fagaðila vita af því.',
           q1: 'Hvenær tókstu fyrst eftir sjálfsskaðanum?',
           q2: 'Hefur eitthvað breyst? (t.d. oftar, öðruvísi eða alvarlegra)',
@@ -3713,7 +3715,7 @@
               <p class="lead">Most teens who self-harm stop over time. Good support from family and professionals helps them along the way. Setbacks are common and do not mean everything is lost. Suicide risk is still real and can change quickly – if you are worried, <a href="#" onclick="goToCard3(); return false;"><strong>ask directly</strong></a>.</p>
             </div>
 
-            <div class="callout callout-primary stack">
+            <div class="callout callout-primary stack" id="a2hs-card">
               <h3 class="sub-title">Save Viti to your Home Screen</h3>
               <p class="lead">You can pin Viti to your phone's Home Screen so it opens like an app and the guidance is always at hand when you need it.</p>
               <ul class="clean-list">
@@ -3875,12 +3877,12 @@
             <div class="card stack">
               <h3 class="sub-title">${ICONS.houseLock} Home Safety Checklist</h3>
               <div id="checklist-container" class="check-list"></div>
+              <p class="muted"><strong>Two homes:</strong> If your teen lives between two homes, make sure both households review safety and share the safety plan with your teen’s knowledge (e.g., take a screenshot for the other home).</p>
             </div>
 
             <div class="callout stack">
               <h3 class="sub-title">Attentive, not on guard duty</h3>
               <p class="lead">Do not search their bedroom, read their phone, or search for new wounds – teens rarely find that kind of monitoring helpful and it can erode trust. Instead, agree during a calm moment on how your teen can let you know when they are struggling (such as sending a specific emoji or code word). <strong>If you fear immediate danger, or a professional has advised closer supervision, safety comes first: stay with your teen and remove anything they could use to hurt themselves.</strong></p>
-              <p class="muted"><strong>Two homes:</strong> If your teen lives between two homes, make sure both households review safety and share the safety plan with your teen’s knowledge (e.g., take a screenshot for the other home).</p>
             </div>
 
             <div class="card stack">
@@ -3895,7 +3897,7 @@
               </ol>
 
               <div style="margin-top:0.85rem; padding-top:0.85rem; border-top:1px solid var(--border);">
-                <strong style="font-size:var(--fs-md);">Parent's quick note (under step 4)</strong>
+                <strong style="font-size:var(--fs-md);">Parent's quick note (for step 4)</strong>
                 <p class="muted" style="margin-top:0.2rem; margin-bottom:0.4rem;">Write down what your teen shared during a calm moment:</p>
 
                 <label class="field-label" style="color:var(--good-text);" for="inp-help">${ICONS.speech} This helps (e.g., sitting quietly together, tea, going for a drive)</label>
@@ -3958,7 +3960,7 @@
           foreldri: `
             <div class="callout stack">
               <h2 class="sec-title">You are not alone</h2>
-              <p class="lead">Many parents feel deeply shaken and experience a wide range of emotions—such as anger, fear, and disbelief—when they discover their teen is self-harming, followed by stress, anxiety, and guilt. These feelings are common and do not mean you are a bad parent. Staying connected helps your teen reach out to you. It is easier to give support when you have support yourself.</p>
+              <p class="lead">Many parents feel deeply shaken and experience a wide range of emotions—such as anger, fear, and disbelief—when they discover their teen is self-harming. Many also feel anxiety, guilt, shame, and isolation. These feelings are common and do not mean you are a bad parent. Staying connected helps your teen reach out to you. It is easier to give support when you have support yourself.</p>
             </div>
 
             <div class="card stack" id="parent-stress-container"></div>
@@ -4005,11 +4007,11 @@
           { id: 'c2', text: 'Alcohol and any firearms are locked away securely.' },
           { id: 'c3', text: 'Easily accessible sharp objects (such as loose razor blades), lighters and matches have been removed in consultation with your teen.' },
           { id: 'c4', text: 'Emergency numbers (112, 1700, Poison Control 543 2222, and BUGL 543 4300 if already in care there) are saved in your phone.' },
-          { id: 'c5', text: 'We have talked during a calm moment about what helps and what makes things worse (note in step 4).' },
+          { id: 'c5', text: 'We have talked during a calm moment about what helps and what makes things worse (note for step 4).' },
           { id: 'c6', text: 'We have agreed on how my teen can let me know when they are struggling (without monitoring or room searches).' }
         ],
         prep: {
-          title: 'Before and after your appointment with a professional (saved in browser)',
+          title: 'Before and after your appointment with a professional',
           intro: 'This helps the clinician understand the situation – not to monitor your teen. Note that a child has the right to be consulted from age 12, it is normal for a clinician to meet your teen alone, and from age 16 parents do not automatically receive all information. If your teen has ADHD or autism, let the clinician know.',
           q1: 'When did you first notice the self-harm?',
           q2: 'Has anything changed? (e.g., more often, different, or more severe)',
@@ -4250,7 +4252,7 @@
               <p class="lead">Większość nastolatków, którzy się samookaleczają, przestaje to robić z czasem. Dobre wsparcie rodziny i specjalistów pomaga im w tej drodze. Nawroty są częste i nie oznaczają, że wszystko jest stracone. Ryzyko samobójstwa jest jednak realne i może szybko się zmieniać – jeśli się martwisz, <a href="#" onclick="goToCard3(); return false;"><strong>zapytaj wprost</strong></a>.</p>
             </div>
 
-            <div class="callout callout-primary stack">
+            <div class="callout callout-primary stack" id="a2hs-card">
               <h3 class="sub-title">Dodaj Viti do ekranu głównego</h3>
               <p class="lead">Możesz przypiąć Viti do ekranu głównego telefonu, aby otwierał się jak aplikacja i aby wskazówki były zawsze pod ręką, gdy ich potrzebujesz.</p>
               <ul class="clean-list">
@@ -4412,12 +4414,12 @@
             <div class="card stack">
               <h3 class="sub-title">${ICONS.houseLock} Lista kontrolna: Bezpieczeństwo w domu</h3>
               <div id="checklist-container" class="check-list"></div>
+              <p class="muted"><strong>Dwa domy:</strong> Jeśli nastolatek mieszka w dwóch domach, ważne jest, aby oba domy zadbały o bezpieczeństwo i przekazały sobie plan bezpieczeństwa za wiedzą nastolatka (np. poprzez zrzut ekranu).</p>
             </div>
 
             <div class="callout stack">
               <h3 class="sub-title">Uważny/a, ale nie na warcie</h3>
               <p class="lead">Nie przeszukuj pokoju, nie przeglądaj telefonu i nie szukaj nowych ran – nastolatki rzadko uznają taką kontrolę za pomocną, a może ona podważyć zaufanie. Zamiast tego ustalcie w spokojnej chwili, jak nastolatek może dać Ci znać, gdy czuje się źle (np. wysyłając umówiony znak lub słowo). <strong>Jeśli obawiasz się bezpośredniego zagrożenia lub specjalista zalecił większy nadzór, bezpieczeństwo jest najważniejsze: zostań wtedy z nastolatkiem i usuń to, czym mógłby zrobić sobie krzywdę.</strong></p>
-              <p class="muted"><strong>Dwa domy:</strong> Jeśli nastolatek mieszka w dwóch domach, ważne jest, aby oba domy zadbały o bezpieczeństwo i przekazały sobie plan bezpieczeństwa za wiedzą nastolatka (np. poprzez zrzut ekranu).</p>
             </div>
 
             <div class="card stack">
@@ -4495,7 +4497,7 @@
           foreldri: `
             <div class="callout stack">
               <h2 class="sec-title">Nie jesteś sam/a</h2>
-              <p class="lead">Wielu rodziców przeżywa wstrząs i doświadcza różnych emocji – takich jak złość, strach i niedowierzanie – gdy dowiadują się o samookaleczaniu nastolatka. Później często pojawiają się stres, lęk i poczucie winy. Te uczucia są częste i nie oznaczają, że jesteś złym rodzicem. Utrzymywanie bliskości ułatwia nastolatkowi zwrócenie się do Ciebie. Łatwiej wspierać, gdy sam/a masz wsparcie.</p>
+              <p class="lead">Wielu rodziców przeżywa wstrząs i doświadcza różnych emocji – takich jak złość, strach i niedowierzanie – gdy dowiadują się o samookaleczaniu nastolatka. Wielu rodziców odczuwa też lęk, poczucie winy, wstyd i osamotnienie. Te uczucia są częste i nie oznaczają, że jesteś złym rodzicem. Utrzymywanie bliskości ułatwia nastolatkowi zwrócenie się do Ciebie. Łatwiej wspierać, gdy sam/a masz wsparcie.</p>
             </div>
 
             <div class="card stack" id="parent-stress-container"></div>
@@ -4542,11 +4544,11 @@
           { id: 'c2', text: 'Alkohol oraz ewentualna broń palna są zamknięte na klucz.' },
           { id: 'c3', text: 'Łatwo dostępne ostre przedmioty (np. luźne żyletki), zapalniczki i zapałki zostały usunięte w porozumieniu z nastolatkiem.' },
           { id: 'c4', text: 'Numery alarmowe (112, 1700, Centrum Zatruć 543 2222 oraz BUGL 543 4300, jeśli nastolatek jest tam pod opieką) są zapisane w telefonie.' },
-          { id: 'c5', text: 'Porozmawialiśmy w spokojnej chwili o tym, co pomaga, a co pogarsza sytuację (notatka w kroku 4).' },
+          { id: 'c5', text: 'Porozmawialiśmy w spokojnej chwili o tym, co pomaga, a co pogarsza sytuację (notatka do kroku 4).' },
           { id: 'c6', text: 'Ustaliliśmy, jak nastolatek może dać znać, gdy źle się czuje (bez nadzoru i przeszukiwania pokoju).' }
         ],
         prep: {
-          title: 'Przed wizytą u specjalisty i po niej (zapisuje się w przeglądarce)',
+          title: 'Przed wizytą u specjalisty i po niej',
           intro: 'To pomaga specjaliście lepiej zrozumieć sytuację – nie służy do kontrolowania nastolatka. Pamiętaj, że dziecko ma prawo być wysłuchane od ukończenia 12 lat, to normalne, iż specjalista rozmawia z nastolatkiem na osobności, a od ukończenia 16 lat rodzice nie otrzymują automatycznie wszystkich informacji. Jeśli nastolatek ma ADHD lub autyzm, poinformuj o tym specjalistę.',
           q1: 'Kiedy po raz pierwszy zauważyłeś/aś samookaleczanie?',
           q2: 'Czy coś się zmieniło? (np. częściej, inaczej lub poważniej)',
@@ -5271,6 +5273,9 @@
         // The welcome box now lives on the home screen
         const heroOnPage = appEl.querySelector('.hero-card');
         if (heroOnPage) heroOnPage.remove();
+        // The save-to-home-screen box also lives only on the home screen
+        const a2hsOnPage = appEl.querySelector('#a2hs-card');
+        if (a2hsOnPage) a2hsOnPage.remove();
       }
       if (!isHome) {
         const firstH = appEl.querySelector('h2.sec-title');
