@@ -786,7 +786,7 @@
     }
     .is-folded .stress-badge { display: none; }
     .modal-header .btn { flex-shrink: 0; white-space: nowrap; }
-    @media (max-width: 340px) { .home-tile { padding-left: 0.5rem; padding-right: 0.5rem; } }
+    @media (max-width: 340px) { .home-grid .home-tile { padding-left: 0.5rem; padding-right: 0.5rem; } }
     ul.triage-points {
       margin: 0.35rem 0 0.5rem;
       padding-left: 1.3rem;
@@ -1931,7 +1931,7 @@
         </span>
         <span class="brand-text">
           <span class="brand-title">Viti</span>
-          <span class="brand-sub" id="ui-subtitle">Stuðningur fyrir foreldra og forráðamenn</span>
+          <span class="brand-sub" id="ui-subtitle">Stuðningur fyrir foreldra og forsjáraðila</span>
         </span>
       </button>
       <div class="header-actions">
@@ -1979,7 +1979,7 @@
           <button type="button" class="tab-btn" data-tab="samskipti" role="tab" aria-selected="false" onclick="switchTab('samskipti')">3. Hvað segi ég?</button>
           <button type="button" class="tab-btn" data-tab="oryggi" role="tab" aria-selected="false" onclick="switchTab('oryggi')">4. Öryggi</button>
           <button type="button" class="tab-btn" data-tab="leita" role="tab" aria-selected="false" onclick="switchTab('leita')">5. Hvert á að leita?</button>
-          <button type="button" class="tab-btn" data-tab="foreldri" role="tab" aria-selected="false" onclick="switchTab('foreldri')">6. Þú sem foreldri</button>
+          <button type="button" class="tab-btn" data-tab="foreldri" role="tab" aria-selected="false" onclick="switchTab('foreldri')">6. Þú sem foreldri/​forsjáraðili</button>
         </nav>
       </div>
     </div>
@@ -1994,7 +1994,7 @@
         <button type="button" class="tab-btn" data-tab="samskipti" role="tab" aria-selected="false" onclick="switchTab('samskipti')">3. Hvað segi ég?</button>
         <button type="button" class="tab-btn" data-tab="oryggi" role="tab" aria-selected="false" onclick="switchTab('oryggi')">4. Öryggi</button>
         <button type="button" class="tab-btn" data-tab="leita" role="tab" aria-selected="false" onclick="switchTab('leita')">5. Hvert á að leita?</button>
-        <button type="button" class="tab-btn" data-tab="foreldri" role="tab" aria-selected="false" onclick="switchTab('foreldri')">6. Þú sem foreldri</button>
+        <button type="button" class="tab-btn" data-tab="foreldri" role="tab" aria-selected="false" onclick="switchTab('foreldri')">6. Þú sem foreldri/​forsjáraðili</button>
       </nav>
     </div>
   </div>
@@ -2989,7 +2989,7 @@
     const DATA = {
       is: {
         pageTitle: 'Viti – Stuðningur fyrir foreldra unglinga sem skaða sig',
-        subtitle: 'Stuðningur fyrir foreldra og forráðamenn',
+        subtitle: 'Stuðningur fyrir foreldra og forsjáraðila',
         sosBtn: 'Bráðahjálp',
         menuLabel: 'Valmynd',
         homeLabel: 'Viti – Forsíða',
@@ -3006,7 +3006,7 @@
           samskipti: '3. Hvað segi ég?',
           oryggi: '4. Öryggi',
           leita: '5. Hvert á að leita?',
-          foreldri: '6. Þú sem foreldri'
+          foreldri: '6. Þú sem foreldri/​forsjáraðili'
         },
         triageTitle: 'Hvenær á að leita hvert?',
         triageItems: [
@@ -3163,7 +3163,7 @@
               <ul class="clean-list hero-points">
                 <li>Ekki er þörf á að finna út úr öllu og lesa allt sem þú getur fundið um sjálfsskaða í dag.</li>
                 <li>Það er gagnlegt að sækja sér upplýsingar, t.d. hjá fagfólki, á traustum vefsíðum eins og Heilsuveru og hjá aðstandendum annarra unglinga sem stunda eða hafa stundað sjálfsskaða.</li>
-                <li>Þetta app er hugsað sem stuðningur við foreldra og forráðamenn unglinga sem skaða sig – hvort sem verið er að bíða eftir aðstoð eða til að rifja upp ráð fagaðila.</li>
+                <li>Þetta app er hugsað sem stuðningur við foreldra og forsjáraðila unglinga sem skaða sig – hvort sem verið er að bíða eftir aðstoð eða til að rifja upp ráð fagaðila.</li>
               </ul>
               <div class="hero-links">
                 <button type="button" class="btn btn-primary" onclick="jumpToTab('leita')">${ICONS.beacon} Hvert á að leita?</button>
@@ -3556,7 +3556,7 @@
           samskipti: '3. What do I say?',
           oryggi: '4. Home safety',
           leita: '5. Where to get help',
-          foreldri: '6. You as a parent'
+          foreldri: '6. You as a parent/​guardian'
         },
         triageTitle: 'Where to seek help based on the situation',
         triageItems: [
@@ -4106,7 +4106,7 @@
           samskipti: '3. Co powiedzieć?',
           oryggi: '4. Bezpieczeństwo',
           leita: '5. Gdzie szukać pomocy?',
-          foreldri: '6. Ty jako rodzic'
+          foreldri: '6. Ty jako rodzic/​opiekun'
         },
         triageTitle: 'Gdzie szukać pomocy w zależności od sytuacji',
         triageItems: [
