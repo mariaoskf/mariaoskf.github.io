@@ -781,9 +781,19 @@
     }
 
     .check-row.checked .check-text {
-      text-decoration: line-through;
       color: var(--text-muted);
     }
+    .is-folded .stress-badge { display: none; }
+    .modal-header .btn { flex-shrink: 0; white-space: nowrap; }
+    @media (max-width: 340px) { .home-tile { padding-left: 0.5rem; padding-right: 0.5rem; } }
+    ul.triage-points {
+      margin: 0.35rem 0 0.5rem;
+      padding-left: 1.3rem;
+      list-style: disc;
+      font-size: var(--fs-md);
+      color: var(--text);
+    }
+    ul.triage-points li { margin-bottom: 0.3rem; }
 
     /* Buttons & Inputs (44px min-height, 10px radius, 16px input text) */
     .btn {
@@ -1998,7 +2008,7 @@
       <div id="ui-footer-disclaimer"></div>
       <div id="ui-font-switch" class="font-switch-wrap"></div>
       <div class="footer-meta">
-        <span id="ui-last-reviewed">Síðast yfirfarið: desember 2026</span>
+        <span id="ui-last-reviewed">Síðast uppfært: desember 2026</span>
         <button type="button" class="btn btn-outline" onclick="openClearModal()" id="ui-clear-btn">
           <svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 6h18"/>
@@ -2764,11 +2774,14 @@
       const st = (e.state && e.state.view) ? e.state : stateFromHash();
       const sos = document.getElementById('modal-sos');
       if (sos && !sos.classList.contains('hidden')) closeSosModal(true);
+      const clr = document.getElementById('modal-clear');
+      if (clr && !clr.classList.contains('hidden')) closeClearModal();
       const same = st.view === currentView && (st.view === 'home' || st.tab === currentTab);
       if (same) return;
       historyApplying = true;
       try {
-        if (st.view === 'page' && DATA.is.pages[st.tab]) switchTab(st.tab, false, false);
+        if (st.view === 'page' && shortcutReturn && !shortcutReturn.samePage && shortcutReturn.tab === st.tab) returnFromShortcut();
+        else if (st.view === 'page' && DATA.is.pages[st.tab]) switchTab(st.tab, false, false);
         else goHome();
       } finally {
         historyApplying = false;
@@ -2999,7 +3012,14 @@
           {
             cls: 'is-112',
             label: 'Ef bráð hætta er á ferðum → Hringdu strax í 112',
-            desc: '<strong>Vertu hjá unglingnum og fjarlægðu það sem hann gæti skaðað sig með.</strong> Hringdu í 112 ef unglingurinn hefur tekið inn lyf eða önnur efni (jafnvel þótt hann virðist hress – skaði af parasetamóli kemur seint fram), ef blæðing stöðvast ekki þrátt fyrir þéttan þrýsting, ef unglingurinn segist ætla að gera eitthvað núna eða ef þú getur ekki haldið honum öruggum. Eitrunarmiðstöð (543 2222) veitir ráðgjöf samhliða 112.',
+            desc: '<strong>Vertu hjá unglingnum og fjarlægðu það sem hann gæti skaðað sig með.</strong> Hringdu í 112 ef:',
+            points: [
+              'unglingurinn hefur tekið inn lyf eða önnur efni, jafnvel þótt hann virðist hress (skaði af parasetamóli kemur seint fram)',
+              'blæðing stöðvast ekki þrátt fyrir þéttan þrýsting',
+              'unglingurinn segist ætla að gera eitthvað núna',
+              'þú getur ekki haldið honum öruggum'
+            ],
+            after: 'Eitrunarmiðstöð (543 2222) veitir ráðgjöf samhliða 112.',
             calls: [
               { label: 'Hringja í 112', tel: '112', cls: 'red' },
               { label: 'Eitrunarmiðstöð 543 2222', tel: '5432222', cls: 'blue' }
@@ -3008,7 +3028,7 @@
           {
             cls: '',
             label: 'Ef unglingurinn hugsar um leiðir til að deyja eða hefur nýlega reynt sjálfsvíg → 1700 eða næsta bráðamóttaka strax',
-            desc: '<strong>Vertu hjá unglingnum og fjarlægðu það sem hann gæti skaðað sig með.</strong> Hringdu strax í <a href="tel:1700">1700</a> (opið allan sólarhringinn um allt land) eða farðu á næstu bráðamóttöku (á höfuðborgarsvæðinu: Bráðamóttöku barna á Barnaspítala Hringsins eða Bráðamóttökuna í Fossvogi). Ef unglingurinn er þegar í þjónustu hjá BUGL má hringja í afgreiðslu BUGL í síma <a href="tel:5434300">543 4300</a> virka daga kl. 8–15:30. <a href="#" onclick="goToCard3(); return false;"><strong>Veistu það ekki? Svona spyrðu.</strong></a>',
+            desc: '<strong>Vertu hjá unglingnum og fjarlægðu það sem hann gæti skaðað sig með.</strong> Hringdu strax í <a href="tel:1700">1700</a> (opið allan sólarhringinn um allt land) eða farðu á næstu bráðamóttöku (á höfuðborgarsvæðinu: Bráðamóttöku barna á Barnaspítala Hringsins eða Bráðamóttökuna í Fossvogi). Ef unglingurinn er þegar í þjónustu hjá BUGL (barna- og unglingageðdeild Landspítala) má hringja í afgreiðslu BUGL í síma <a href="tel:5434300">543 4300</a> virka daga kl. 8–15:30. <a href="#" onclick="goToCard3(); return false;"><strong>Veistu ekki hvort unglingurinn hefur hugsað um leiðir til að deyja? Svona spyrðu.</strong></a>',
             calls: [
               { label: 'Hringja í 1700 (24/7)', tel: '1700', cls: 'blue' },
               { label: 'BUGL (ef í þjónustu) 543 4300', tel: '5434300', cls: 'outline' }
@@ -3017,7 +3037,7 @@
           },
           {
             cls: '',
-            label: 'Ef sárið er djúpt eða gapandi en blæðingin hefur stöðvast → Bráðamóttaka',
+            label: 'Ef sárið er djúpt eða gapandi en blæðingin hefur stöðvast → Bráðamóttaka eða heilsugæsla',
             desc: 'Farðu á næstu bráðamóttöku (á höfuðborgarsvæðinu: Bráðamóttökuna í Fossvogi) eða heilsugæslu ef sárið þarf að sauma eða líma. Ef þú ert í vafa skaltu hringja í 1700 (opið allan sólarhringinn).',
             calls: [
               { label: '1700 (í vafa)', tel: '1700', cls: 'outline' }
@@ -3025,8 +3045,8 @@
           },
           {
             cls: 'is-routine',
-            label: 'Ef unglingurinn skaðar sig eða hugsar um að vilja ekki lifa, en hefur ekki hugsað um leiðir → Heilsugæslan sem fyrst eða 1700',
-            desc: 'Þetta er algengasta staðan. Pantaðu tíma á heilsugæslunni sem fyrst, hringdu í 1700 (opið allan sólarhringinn) eða hafðu samband við skólahjúkrunarfræðing. Þú mátt hringja þótt þú sért ekki viss um að þetta sé nógu alvarlegt.',
+            label: 'Ef unglingurinn skaðar sig eða hugsar um að vilja ekki lifa, en hefur ekki hugsað um leiðir til að deyja → Heilsugæslan sem fyrst eða 1700',
+            desc: 'Þetta er algengasta staðan. Pantaðu tíma á heilsugæslunni sem fyrst, hringdu í 1700 (símaráðgjöf heilsugæslunnar, opin allan sólarhringinn) eða hafðu samband við skólahjúkrunarfræðing. Heilsugæslan metur stöðuna og getur vísað áfram ef þörf er á. Þú mátt hringja þótt þú sért ekki viss um að þetta sé nógu alvarlegt.',
             calls: [
               { label: 'Símaráðgjöf 1700 (24/7)', tel: '1700', cls: 'blue' }
             ]
@@ -3035,8 +3055,8 @@
         notUrgentLabel: 'Ekki bráð hætta',
         notUrgentText: 'Rauði krossinn 1717 – Opið allan sólarhringinn, sími og netspjall á <a href="https://1717.is" target="_blank" rel="noopener noreferrer">1717.is</a>.',
         notUrgentBtn: 'Rauði krossinn 1717',
-        footerDisclaimer: '<strong>Um appið:</strong> Viti er nemendaverkefni við Háskólann á Akureyri. Það er ekki opinber heilbrigðisþjónusta, enginn fylgist með því og það kemur ekki í stað faglegrar meðferðar.<br><span style="display:inline-block;margin-top:0.35rem;"><strong>Glósur:</strong> Vistast aðeins í þessum vafra og geta horfið ef vafragögnum er eytt. Aðrir sem nota sama tæki geta séð þær. Vistaðu á heimaskjá áður en þú skrifar glósur.</span><br><span style="display:inline-block;margin-top:0.35rem;"><strong>Ert þú unglingur sem líður illa?</strong> Að tala við einhvern fullorðinn sem þú treystir er gott ráð. Hér er líka gott fólk til að tala við: <a href="tel:1717">1717</a> / <a href="https://1717.is" target="_blank" rel="noopener noreferrer">1717.is</a> eða <a href="https://bergid.is" target="_blank" rel="noopener noreferrer">Bergið Headspace</a>. Ef þú ert í hættu núna skaltu hringja í <a href="tel:112">112</a>.</span>',
-        lastReviewed: 'Síðast yfirfarið: desember 2026',
+        footerDisclaimer: '<strong>Um appið:</strong> Viti er nemendaverkefni við Háskólann á Akureyri. Efnið byggir á klínískum leiðbeiningum og rannsóknum. Viti er ekki opinber heilbrigðisþjónusta og kemur ekki í stað faglegrar meðferðar. Enginn fagaðili fylgist með því sem þú skrifar hér.<br><span style="display:inline-block;margin-top:0.35rem;"><strong>Glósur:</strong> Vistast aðeins í þessum vafra og geta horfið ef vafragögnum er eytt. Aðrir sem nota sama tæki geta séð þær. Vistaðu á heimaskjá áður en þú skrifar glósur.</span><br><span style="display:inline-block;margin-top:0.35rem;"><strong>Ert þú unglingur sem líður illa?</strong> Að tala við einhvern fullorðinn sem þú treystir er gott ráð. Hér er líka gott fólk til að tala við: <a href="tel:1717">1717</a> / <a href="https://1717.is" target="_blank" rel="noopener noreferrer">1717.is</a> eða <a href="https://bergid.is" target="_blank" rel="noopener noreferrer">Bergið Headspace</a>. Ef þú ert í hættu núna skaltu hringja í <a href="tel:112">112</a>.</span>',
+        lastReviewed: 'Síðast uppfært: desember 2026',
         clearBtn: 'Eyða öllum gögnum úr þessum vafra',
         clearModal: {
           title: 'Eyða öllum gögnum?',
@@ -3048,7 +3068,7 @@
           stress: {
             title: 'Álagsmælir foreldris (1–10)',
             intro: 'Hversu mikið er álagið á þér í dag? Að fylgjast með eigin álagi hjálpar þér að sjá hvenær þú þarft hvíld eða stuðning.',
-            low: '1 · Léttara',
+            low: '1 · Lítið',
             mid: '5 · Miðlungs',
             high: '10 · Mjög mikið',
             noteLabel: 'Stutt athugasemd (valkvætt)',
@@ -3057,7 +3077,7 @@
             savedToast: 'Álagsmæling skráð.',
             promptLow: 'Álagið er viðráðanlegra í dag. Góður tími til að hlaða batteríin og eiga rólega stund.',
             promptMid: 'Þetta tekur á. Mundu að taka stutt hlé yfir daginn og deila álaginu ef þú getur.',
-            promptHigh: '<strong>Álagið er mjög hátt núna.</strong> Þú þarft ekki að leysa allt í dag. Taktu 30 sekúndna öndun hér að neðan, leitaðu til einhvers í baklandinu þínu eða hringdu í <a href="tel:1717"><strong>1717</strong></a> (24/7).',
+            promptHigh: '<strong>Álagið er mjög hátt núna.</strong> Þú þarft ekki að leysa allt í dag. Taktu 30 sekúndna öndun hér að neðan, leitaðu til einhvers í baklandinu þínu eða hringdu í <a href="tel:1717"><strong>1717</strong></a> (opið allan sólarhringinn).',
             breathLabel: '30 sekúndna öndun',
             breathStart: 'Byrja öndun',
             breathStop: 'Pása',
@@ -3090,7 +3110,7 @@
             inputPlaceholder: 'T.d. Áttum rólega bílferð saman...',
             saveBtn: 'Vista færslu',
             savedToast: 'Færsla vistuð í dagbók.',
-            empty: 'Engar virkar færslur skráðar enn.',
+            empty: 'Engar færslur skráðar enn.',
             activeTab: 'Virkar',
             archiveTab: 'Safn',
             archiveBtn: 'Í safn',
@@ -3101,7 +3121,7 @@
             photoAdd: 'Bæta við mynd af ykkur',
             photoChange: 'Skipta um mynd',
             photoRemove: 'Fjarlægja mynd',
-            photoNote: 'Myndin vistast aðeins í þessu tæki.',
+            photoNote: 'Myndin vistast aðeins í þessum vafra.',
             photoAlt: 'Myndin ykkar',
             photoSaved: 'Mynd vistuð.',
             photoRemoved: 'Mynd fjarlægð.',
@@ -3140,8 +3160,8 @@
               ${HERO_ILLUSTRATION}
               <h2 class="sec-title">Byrjaðu hér: Unglingurinn minn er að stunda sjálfsskaða</h2>
               <ul class="clean-list hero-points">
-                <li>Ekki er þörf að finna út úr öllu og lesa allt sem þú getur fundið um sjálfsskaða í dag.</li>
-                <li>Það er gagnlegt að sækja sér upplýsingar, t.d. hjá fagfólki, á netinu og hjá aðstandendum annarra unglinga sem stunda eða hafa stundað sjálfsskaða.</li>
+                <li>Ekki er þörf á að finna út úr öllu og lesa allt sem þú getur fundið um sjálfsskaða í dag.</li>
+                <li>Það er gagnlegt að sækja sér upplýsingar, t.d. hjá fagfólki, á traustum vefsíðum eins og Heilsuveru og hjá aðstandendum annarra unglinga sem stunda eða hafa stundað sjálfsskaða.</li>
                 <li>Þetta app er hugsað sem stuðningur við foreldra og forráðamenn unglinga sem skaða sig – hvort sem verið er að bíða eftir aðstoð eða til að rifja upp ráð fagaðila.</li>
               </ul>
               <div class="hero-links">
@@ -3159,7 +3179,7 @@
                 <li><strong>Að draga úr vanlíðan:</strong> Algengasta ástæðan er að unglingurinn ræður ekki við yfirþyrmandi tilfinningar og notar líkamlegan sársauka til að fá stundarlétti.</li>
                 <li><strong>Sársauki sem erfitt er að orða:</strong> Stundum er sjálfsskaði leið til að tjá vanlíðan sem unglingurinn á ekki orð yfir.</li>
                 <li><strong>Ekki athyglissýki:</strong> Ef unglingurinn lætur sárin sjást er það oft af því að hann kann ekki aðra leið til að sýna hvernig honum líður.</li>
-                <li><strong>Sjálfsskaði er ekki endilega sjálfsvígstilraun:</strong> Unglingur sem skaðar sig er oft að reyna að ráða við erfiðar tilfinningar, ekki að reyna að deyja. Það getur þó verið erfitt að greina á milli, því ásetningur getur breyst, og endurtekinn sjálfsskaði eykur áhættu á sjálfsvígi.</li>
+                <li><strong>Sjálfsskaði er ekki endilega sjálfsvígstilraun:</strong> Unglingur sem skaðar sig er oft að reyna að ráða við erfiðar tilfinningar, ekki að reyna að deyja. Það getur þó verið erfitt að greina á milli, því ætlunin getur breyst, og endurtekinn sjálfsskaði eykur áhættu á sjálfsvígi.</li>
               </ul>
             </div>
 
@@ -3170,7 +3190,7 @@
                 <li><strong>Óbærileg vanlíðan / spenna:</strong> Vanlíðanin nær hámarki og unglingurinn ræður ekki við hana.</li>
                 <li><strong>Sjálfsskaði:</strong> Líkamlegur sársauki slær tímabundið á tilfinningaspennuna.</li>
                 <li><strong>Tímabundinn léttir:</strong> Ró færist yfir í stutta stund.</li>
-                <li><strong>Skömm og sektarkennd:</strong> Skömmin eykur vanlíðanina á ný. Hlýja og yfirvegun hjálpa mun meira en skammir við að rjúfa hringinn.</li>
+                <li><strong>Skömm og sektarkennd:</strong> Skömmin eykur vanlíðanina á ný. Hlýja og yfirvegun hjálpa betur en skammir við að rjúfa hringinn.</li>
               </ol>
             </div>
 
@@ -3207,8 +3227,8 @@
               <p class="lead">Það er eðlilegt að vera óviss fyrst. Margir foreldrar þora ekki að setja venjuleg mörk fyrst eftir að þeir komast að sjálfsskaðanum, en smám saman finna flestir jafnvægi aftur:</p>
               <ul class="clean-list">
                 <li>Ekki refsa fyrir sjálfsskaða.</li>
-                <li>Ekki fella niður allar venjulegar reglur heimilisins hans vegna.</li>
-                <li>Sýndu hlýju og samveru á rólegum stundum, ekki aðallega eftir atvik.</li>
+                <li>Ekki fella niður allar venjulegar reglur heimilisins vegna sjálfsskaðans.</li>
+                <li>Sýndu hlýju og samveru líka á rólegum stundum, ekki bara eftir atvik.</li>
               </ul>
             </div>
 
@@ -3218,7 +3238,7 @@
               <ul class="clean-list">
                 <li><strong>S – Stoppaðu:</strong> Ekki segja eða gera neitt strax.</li>
                 <li><strong>T – Taktu skref til baka:</strong> Dragðu djúpt andann og finndu fyrir kyrru gólfinu undir fótunum.</li>
-                <li><strong>O – Opnaðu hugann:</strong> Horfðu hlutlægt á stöðuna – bæði á þína hræðslu og vanlíðan unglingsins.</li>
+                <li><strong>O – Opnaðu hugann:</strong> Horfðu á stöðuna eins og hún er – bæði á þína hræðslu og vanlíðan unglingsins.</li>
                 <li><strong>P – Planaðu áfram:</strong> Veldu rólegt og styðjandi svar.</li>
               </ul>
             </div>
@@ -3229,7 +3249,7 @@
             <div class="card stack">
               <h2 class="sec-title">Hvað segi ég?</h2>
               <ul class="clean-list hero-points">
-                <li>Lykillinn er að viðurkenna og staðfesta upplifun eða tilfinningar unglingsins: að sýna að þú skiljir líðanina þótt þú samþykkir ekki sjálfsskaðann.</li>
+                <li>Lykillinn er að viðurkenna og staðfesta upplifun og tilfinningar unglingsins: að sýna að þú skiljir líðanina þótt þú samþykkir ekki sjálfsskaðann.</li>
                 <li>Sumir unglingar – til dæmis unglingar með ADHD eða einhverfu – eiga auðveldara með að tala hlið við hlið (t.d. í bíl) eða skriflega.</li>
               </ul>
             </div>
@@ -3269,7 +3289,7 @@
                 <div class="comm-good-text">
                   „Þegar fólki líður svona illa fær það stundum hugsanir um að vilja ekki lifa lengur. Hefur þú fengið svoleiðis hugsanir?“
                   <span class="comm-followup">Ef svarið er já: „Takk fyrir að segja mér þetta. Ég er hér.“ Spyrðu síðan rólega: „Hefurðu hugsað um leiðir til að deyja?“</span>
-                  <span class="comm-urgent-note">Ef unglingurinn hefur hugsað um leiðir: hringdu strax í <a href="tel:1700">1700</a> (24/7) eða farðu á næstu bráðamóttöku (ef í þjónustu hjá BUGL: <a href="tel:5434300">543 4300</a> virka daga kl. 8–15:30).</span>
+                  <span class="comm-urgent-note">Ef unglingurinn hefur hugsað um leiðir til að deyja: hringdu strax í <a href="tel:1700">1700</a> (opið allan sólarhringinn) eða farðu á næstu bráðamóttöku (ef í þjónustu hjá BUGL: <a href="tel:5434300">543 4300</a> virka daga kl. 8–15:30).</span>
                   <span class="comm-next-note">Ef ekki: heilsugæslan sem fyrst eða <a href="tel:1700">1700</a>.</span>
                 </div>
                 <div class="comm-why"><strong>Hvers vegna þetta getur hjálpað:</strong> Að spyrja beint eykur ekki hættuna og hjálpar þér að meta hversu hratt þarf að leita hjálpar. Haltu ró þinni og ekki flýta þér að hughreysta eða rökræða. Nei þýðir ekki endilega að allt sé í lagi. Ef þú hefur enn áhyggjur skaltu spyrja aftur seinna og hafa samband við heilsugæsluna eða 1700.</div>
@@ -3279,7 +3299,7 @@
 
             <div class="comm-card">
               <div class="comm-situation">4. Viðgerð eftir erfið viðbrögð</div>
-              <div class="comm-quote">Þú brást illa við, reiddist eða fórst í fáti þegar þú komst að sjálfsskaðanum.</div>
+              <div class="comm-quote">Þú brást illa við, reiddist eða varðst mjög hrædd/ur þegar þú komst að sjálfsskaðanum.</div>
               <div class="comm-good">
                 <div class="comm-good-title">${ICONS.speech} Prófaðu að segja</div>
                 <div class="comm-good-text">„Ég brást illa við. Ég var hrædd/ur og vissi ekki hvað ég átti að gera. Mig langar að vera til staðar og hlusta á þig.“</div>
@@ -3294,7 +3314,7 @@
               <div class="comm-good">
                 <div class="comm-good-title">${ICONS.speech} Prófaðu að segja</div>
                 <div class="comm-good-text">„Það er fallegt hvað þér þykir vænt um hana, og unglingur getur aldrei borið ábyrgð á lífi vinar síns. Við látum fullorðinn vita saman núna.“</div>
-                <div class="comm-why"><strong>Hvers vegna þetta getur hjálpað:</strong> Þú viðurkennir umhyggjuna og léttir óbærilegri ábyrgð af unglingnum þínum.</div>
+                <div class="comm-why"><strong>Hvers vegna þetta getur hjálpað:</strong> Þú viðurkennir umhyggjuna og léttir óbærilegri ábyrgð af unglingnum þínum. Ef vinurinn er í bráðri hættu skuluð þið hringja í 112.</div>
               </div>
               <div class="comm-avoid">Í stað þess að segja: „Slökktu á símanum, þetta kemur þér ekki við!“</div>
             </div>
@@ -3316,7 +3336,7 @@
               <div class="comm-good">
                 <div class="comm-good-title">${ICONS.speech} Prófaðu að segja</div>
                 <div class="comm-good-text">„Ég virði að þú þurfir næði núna. Ég verð frammi í eldhúsi ef þú vilt fá þér snarl eða bara sitja í þögn.“</div>
-                <div class="comm-why"><strong>Hvers vegna þetta getur hjálpað:</strong> Þú þvingar ekki fram samtal og sýnir að þú ert til staðar án krafna.</div>
+                <div class="comm-why"><strong>Hvers vegna þetta getur hjálpað:</strong> Þú þvingar ekki fram samtal og sýnir að þú ert til staðar án krafna. Ef þú óttast að unglingurinn sé í bráðri hættu gengur öryggið fyrir: farðu þá inn til hans.</div>
               </div>
               <div class="comm-avoid">Í stað þess að banka stöðugt og krefjast svara strax.</div>
             </div>
@@ -3335,7 +3355,7 @@
           oryggi: `
             <div class="callout-calm-meds stack">
               <h2 class="sec-title">${ICONS.meds} Lyfin fyrst!</h2>
-              <p class="lead"><strong>Læstu inni ÖLL lyf</strong> – líka lausasölulyf eins og parasetamól og íbúfen. Ef unglingurinn er sjálfur á lyfjum skaltu geyma þau og afhenda daglega skammta. Læstu einnig inni áfengi og ef skotvopn eru á heimilinu skulu þau geymd læst og óhlaðin samkvæmt reglum (eða utan heimilis tímabundið).</p>
+              <p class="lead"><strong>Læstu inni ÖLL lyf</strong> – líka lyf sem fást án lyfseðils, eins og parasetamól og íbúfen. Ef unglingurinn er sjálfur á lyfjum skaltu geyma þau og afhenda daglega skammta. Læstu einnig inni áfengi. Ef skotvopn eru á heimilinu skulu þau geymd læst og óhlaðin samkvæmt reglum (eða utan heimilis tímabundið).</p>
             </div>
 
             <div class="card stack">
@@ -3351,18 +3371,18 @@
 
             <div class="card stack">
               <h3 class="sub-title">Viðbragðsáætlun (5 þrep)</h3>
-              <p class="lead">Viðbragðsáætlunin er unglingsins og er gerð með honum og fagaðila. Á meðan beðið er getur þú skráð hjá þér hvað virðist hjálpa og hvað virðist gera illt verra:</p>
+              <p class="lead">Viðbragðsáætlun er skrifleg áætlun um hvað á að gera þegar vanlíðanin eykst. Hún er unglingsins og er gerð með honum og fagaðila. Hún er í fimm þrepum:</p>
               <ol class="clean-list">
                 <li><strong>Viðvörunarmerki:</strong> Hvað bendir til þess að vanlíðanin sé að aukast?</li>
                 <li><strong>Gagnleg bjargráð:</strong> Hvað getur unglingurinn gert sjálfur til að róa sig (t.d. kalt vatn, tónlist, ganga)?</li>
                 <li><strong>Það sem skiptir máli og gefur von:</strong> Hvað skiptir unglinginn máli, veitir honum gleði eða gefur ástæðu til að fara vel með sig?</li>
-                <li><strong>Félagslegur stuðningur:</strong> Hverja getur hann haft samband við og hvernig geta foreldrar stutt best?</li>
-                <li><strong>Bráðaþjónusta:</strong> <a href="tel:112">112</a>, <a href="tel:1700">1700</a> (24/7) og næsta bráðamóttaka (ef í þjónustu hjá BUGL: <a href="tel:5434300">543 4300</a> virka daga kl. 8–15:30).</li>
+                <li><strong>Félagslegur stuðningur:</strong> Hverja getur unglingurinn haft samband við og hvernig getur þú stutt hann best?</li>
+                <li><strong>Bráðaþjónusta:</strong> Hvert á að leita ef hættan verður bráð? <a href="tel:112">112</a>, <a href="tel:1700">1700</a> (opið allan sólarhringinn) og næsta bráðamóttaka (ef í þjónustu hjá BUGL: <a href="tel:5434300">543 4300</a> virka daga kl. 8–15:30).</li>
               </ol>
 
               <div style="margin-top:0.85rem; padding-top:0.85rem; border-top:1px solid var(--border);">
-                <strong style="font-size:var(--fs-md);">Minnisblað foreldris (tengist þrepi 4)</strong>
-                <p class="muted" style="margin-top:0.2rem; margin-bottom:0.4rem;">Skráðu það sem unglingurinn sagði á rólegri stund:</p>
+                <strong style="font-size:var(--fs-md);">Minnisblað foreldris</strong>
+                <p class="muted" style="margin-top:0.2rem; margin-bottom:0.4rem;">Á meðan beðið er eftir tíma hjá fagaðila getur þú skráð hjá þér hvað virðist hjálpa og hvað virðist gera illt verra. Skráðu það sem unglingurinn sagði á rólegri stund:</p>
 
                 <label class="field-label" style="color:var(--good-text);" for="inp-help">${ICONS.speech} Þetta hjálpar (t.d. sitja hjá í þögn, te, keyra rúnt)</label>
                 <div class="input-row">
@@ -3389,7 +3409,8 @@
                 <li><strong>Talar um dauða, að vera byrði eða vonleysi</strong>, kveður fólk, gefur frá sér hluti eða leitar að leiðum til að enda líf sitt.</li>
                 <li><strong>Nýlegur missir eða sjálfsvíg hjá einhverjum sem unglingurinn þekkir</strong>.</li>
                 <li><strong>Skyndileg ró eftir mikla vanlíðan</strong>.</li>
-                <li><strong>Nýleg sjálfsvígstilraun</strong> eða miklar sveiflur í líðan innan sama dags.</li>
+                <li><strong>Nýleg sjálfsvígstilraun</strong>.</li>
+                <li><strong>Miklar sveiflur í líðan innan sama dags</strong>.</li>
               </ul>
               <p style="font-size:var(--fs-sm); background:var(--surface-alt); padding:0.85rem 1rem; border-radius:var(--radius-ctrl);"><strong>Skiptir máli til lengri tíma og er gott að nefna við fagaðila:</strong> of lítill svefn og neysla á kannabis eða öðrum vímuefnum.</p>
               <p style="font-weight:700;"><a href="#" onclick="goToCard3(); return false;">Spyrðu beint</a> og farðu í <a href="#" onclick="jumpToTab('leita'); return false;">Hvert á að leita?</a></p>
@@ -3455,10 +3476,10 @@
             <div class="card stack">
               <h3 class="sub-title">Stuðningur fyrir þig og fjölskylduna</h3>
               <ul class="clean-list">
-                <li><strong>Hjálp fyrir þig sjálfa/n:</strong> Þetta getur vakið upp erfiðar tilfinningar og líðan. Heilsugæslan og <a href="tel:1700"><strong>1700</strong></a> eru líka fyrir þig, auk <a href="tel:1717"><strong>1717</strong></a>, Píetu (<a href="tel:1799"><strong>1799</strong></a>, 24/7) og Geðhjálpar (<a href="tel:5701700"><strong>570 1700</strong></a>, virka daga á dagtíma). Mörg stéttarfélög styrkja sálfræðiviðtöl.</li>
+                <li><strong>Hjálp fyrir þig sjálfa/n:</strong> Þetta getur vakið upp erfiðar tilfinningar og líðan. Heilsugæslan og <a href="tel:1700"><strong>1700</strong></a> eru líka fyrir þig, auk <a href="tel:1717"><strong>1717</strong></a>, Píetu (<a href="tel:1799"><strong>1799</strong></a>, allan sólarhringinn) og Geðhjálpar (<a href="tel:5701700"><strong>570 1700</strong></a>, virka daga á dagtíma). Mörg stéttarfélög styrkja sálfræðiviðtöl.</li>
                 <li><strong>Segðu einhverjum sem þú treystir frá:</strong> Margir foreldrar draga sig í hlé vegna samviskubits eða skammar, en stuðningur skiptir miklu.</li>
                 <li><strong>Skiptið álaginu og munið eftir systkinum:</strong> Hvort sem þið búið saman, á tveimur heimilum eða nýtið stuðning annarra fullorðinna fjölskyldumeðlima eða vina í kringum ykkur, skiptið álaginu. Ef þú ert ein/n með unglinginn skaltu biðja einhvern í baklandinu þínu að létta undir. Hin börnin á heimilinu geta líka fundið fyrir áhyggjum og gætu þurft athygli.</li>
-                <li><strong>Ótti við barnavernd:</strong> Sumir foreldrar hika við að leita hjálpar af ótta við barnavernd. Að leita aðstoðar fyrir unglinginn þinn sýnir ábyrgð. Fagfólk getur þurft að láta barnavernd vita – markmiðið er að styðja fjölskylduna, með þarfir ykkar að leiðarljósi.</li>
+                <li><strong>Ótti við barnavernd:</strong> Sumir foreldrar hika við að leita hjálpar af ótta við barnavernd. Að leita aðstoðar fyrir unglinginn þinn sýnir ábyrgð. Fagfólk getur þurft að láta barnavernd vita – markmiðið með því er að unglingurinn og fjölskyldan fái stuðning.</li>
                 <li><strong>Vinnan:</strong> Launað leyfi vegna veikinda barns nær yfirleitt til barna yngri en 13 ára – kannaðu réttindi þín hjá vinnuveitanda og stéttarfélagi.</li>
               </ul>
             </div>
@@ -3468,15 +3489,15 @@
         },
         checklistItems: [
           { id: 'c1', text: 'Öll lyf (einnig parasetamól og íbúfen) eru læst inni og lyf unglingsins afhent daglega.' },
-          { id: 'c2', text: 'Áfengi og hugsanleg skotvopn eru læst inni.' },
-          { id: 'c3', text: 'Skarpir hlutir sem auðvelt er að nota (t.d. laus rakvélablöð), kveikjarar og eldspýtur hafa verið fjarlægð úr aðgengi í samráði við unglinginn.' },
-          { id: 'c4', text: 'Neyðarnúmer (112, 1700, Eitrunarmiðstöð 543 2222 og BUGL 543 4300 ef í þjónustu þar) eru vistuð í símanum.' },
-          { id: 'c5', text: 'Við höfum rætt á rólegri stund hvað hjálpar og hvað gerir illt verra (minnisblaðið sem tengist þrepi 4).' },
+          { id: 'c2', text: 'Áfengi er læst inni, og skotvopn líka ef þau eru á heimilinu.' },
+          { id: 'c3', text: 'Skarpir hlutir sem auðvelt er að ná í (t.d. laus rakvélablöð), kveikjarar og eldspýtur hafa verið fjarlægð í samráði við unglinginn.' },
+          { id: 'c4', text: 'Mikilvæg símanúmer (112, 1700, Eitrunarmiðstöð 543 2222 og BUGL 543 4300 ef í þjónustu þar) eru vistuð í símanum.' },
+          { id: 'c5', text: 'Við höfum rætt á rólegri stund hvað hjálpar og hvað gerir illt verra (minnisblað í viðbragðsáætlun hér að neðan).' },
           { id: 'c6', text: 'Við höfum samið um hvernig unglingurinn lætur vita þegar honum líður illa (án eftirlits eða leitar í herbergi).' }
         ],
         prep: {
           title: 'Fyrir og eftir tímann hjá fagaðila',
-          intro: 'Þetta er til að hjálpa fagaðilanum að skilja stöðuna – ekki til að fylgjast með unglingnum. Athugaðu að barn á rétt á að vera haft með í ráðum frá 12 ára aldri, það er eðlilegt að fagaðilinn hitti unglinginn einan, og frá 16 ára aldri fá foreldrar ekki sjálfkrafa allar upplýsingar. Ef unglingurinn er með ADHD eða einhverfu skaltu láta fagaðila vita af því.',
+          intro: 'Þetta er til að hjálpa fagaðilanum að skilja stöðuna – ekki til að fylgjast með unglingnum. Athugaðu að barn á rétt á að vera haft með í ráðum frá 12 ára aldri. Það er eðlilegt að fagaðilinn hitti unglinginn einan. Frá 16 ára aldri fá foreldrar ekki sjálfkrafa allar upplýsingar. Ef unglingurinn er með ADHD eða einhverfu skaltu láta fagaðila vita af því. Það sem þú skrifar hér vistast sjálfkrafa í þessum vafra.',
           q1: 'Hvenær tókstu fyrst eftir sjálfsskaðanum?',
           q2: 'Hefur eitthvað breyst? (t.d. oftar, öðruvísi eða alvarlegra)',
           q3: 'Hvað virðist koma þessu af stað?',
@@ -3535,7 +3556,14 @@
           {
             cls: 'is-112',
             label: 'If there is immediate danger → Call 112 right away',
-            desc: '<strong>Stay with your teen and remove anything they could use to hurt themselves.</strong> Call 112 if your teen has taken medication or other substances (even if they seem fine – paracetamol harm appears late), if bleeding does not stop despite firm pressure, if your teen says they will act now, or if you cannot keep them safe. Poison Control (543 2222) provides advice alongside 112.',
+            desc: '<strong>Stay with your teen and remove anything they could use to hurt themselves.</strong> Call 112 if:',
+            points: [
+              'your teen has taken medication or other substances, even if they seem fine (paracetamol harm appears late)',
+              'bleeding does not stop despite firm pressure',
+              'your teen says they will act now',
+              'you cannot keep them safe'
+            ],
+            after: 'Poison Control (543 2222) provides advice alongside 112.',
             calls: [
               { label: 'Call 112', tel: '112', cls: 'red' },
               { label: 'Poison Control 543 2222', tel: '5432222', cls: 'blue' }
@@ -3544,7 +3572,7 @@
           {
             cls: '',
             label: 'If your teen is thinking about ways to die or has recently attempted suicide → 1700 or nearest emergency department immediately',
-            desc: '<strong>Stay with your teen and remove anything they could use to hurt themselves.</strong> Call <a href="tel:1700">1700</a> immediately (open 24/7 nationwide) or go to the nearest emergency department (in the capital area: Children’s Emergency Department at Barnaspítali Hringsins or Fossvogur Emergency Department). If your teen is already in care at BUGL (the Child and Adolescent Psychiatry Department at Landspítali), you can call BUGL reception at <a href="tel:5434300">543 4300</a> weekdays 8:00–15:30. <a href="#" onclick="goToCard3(); return false;"><strong>Not sure? Here is how to ask.</strong></a>',
+            desc: '<strong>Stay with your teen and remove anything they could use to hurt themselves.</strong> Call <a href="tel:1700">1700</a> immediately (open 24/7 nationwide) or go to the nearest emergency department (in the capital area: Children’s Emergency Department at Barnaspítali Hringsins or Fossvogur Emergency Department). If your teen is already in care at BUGL (the Child and Adolescent Psychiatry Department at Landspítali), you can call BUGL reception at <a href="tel:5434300">543 4300</a> weekdays 8:00–15:30. <a href="#" onclick="goToCard3(); return false;"><strong>Not sure whether your teen has thought about ways to die? Here is how to ask.</strong></a>',
             calls: [
               { label: 'Call 1700 (24/7)', tel: '1700', cls: 'blue' },
               { label: 'BUGL (if in care) 543 4300', tel: '5434300', cls: 'outline' }
@@ -3553,7 +3581,7 @@
           },
           {
             cls: '',
-            label: 'If the wound is deep or gaping but bleeding has stopped → Emergency Department',
+            label: 'If the wound is deep or gaping but bleeding has stopped → Emergency department or health clinic',
             desc: 'Go to the nearest emergency department (in the capital area: Fossvogur Emergency Department) or health clinic if the wound needs stitches or glue. If in doubt, call 1700 (open 24/7).',
             calls: [
               { label: '1700 (if in doubt)', tel: '1700', cls: 'outline' }
@@ -3561,8 +3589,8 @@
           },
           {
             cls: 'is-routine',
-            label: 'If your teen self-harms or thinks about not wanting to live, but has not thought about ways → Health clinic (Heilsugæslan) as soon as possible, or 1700',
-            desc: 'This is the most common situation. Book an appointment at your local health clinic (Heilsugæslan) as soon as possible, call 1700 (open 24/7), or contact the school nurse. You can call even if you are not sure it is serious enough.',
+            label: 'If your teen self-harms or thinks about not wanting to live, but has not thought about ways to die → Health clinic (Heilsugæslan) as soon as possible, or 1700',
+            desc: 'This is the most common situation. Book an appointment at your local health clinic (Heilsugæslan) as soon as possible, call 1700 (open 24/7), or contact the school nurse. The health clinic assesses the situation and can refer you on if needed. You can call even if you are not sure it is serious enough.',
             calls: [
               { label: 'Health Helpline 1700 (24/7)', tel: '1700', cls: 'blue' }
             ]
@@ -3571,12 +3599,12 @@
         notUrgentLabel: 'Not an immediate emergency',
         notUrgentText: 'Red Cross Helpline 1717 – Open 24/7, phone and web chat at <a href="https://1717.is" target="_blank" rel="noopener noreferrer">1717.is</a>.',
         notUrgentBtn: 'Red Cross 1717',
-        footerDisclaimer: '<strong>About:</strong> Viti is a student project at the University of Akureyri. It is not an official healthcare service, is not monitored, and does not replace professional care.<br><span style="display:inline-block;margin-top:0.35rem;"><strong>Notes:</strong> Saved only in this browser and may disappear if browser data is cleared. Other people who use the same device can see them. Save to your Home Screen before writing notes.</span><br><span style="display:inline-block;margin-top:0.35rem;"><strong>Are you a teen struggling right now?</strong> Talking to a trusted adult is a good step. There are also caring people to talk to here: <a href="tel:1717">1717</a> / <a href="https://1717.is" target="_blank" rel="noopener noreferrer">1717.is</a> or <a href="https://bergid.is" target="_blank" rel="noopener noreferrer">Bergið Headspace</a>. If you are in danger right now, call <a href="tel:112">112</a>.</span>',
-        lastReviewed: 'Last reviewed: December 2026',
+        footerDisclaimer: '<strong>About:</strong> Viti is a student project at the University of Akureyri. The content is based on clinical guidelines and research. Viti is not an official healthcare service and does not replace professional care. No professional monitors what you write here.<br><span style="display:inline-block;margin-top:0.35rem;"><strong>Notes:</strong> Saved only in this browser and may disappear if browser data is cleared. Other people who use the same device can see them. Save to your Home Screen before writing notes.</span><br><span style="display:inline-block;margin-top:0.35rem;"><strong>Are you a teen struggling right now?</strong> Talking to a trusted adult is a good step. There are also caring people to talk to here: <a href="tel:1717">1717</a> / <a href="https://1717.is" target="_blank" rel="noopener noreferrer">1717.is</a> or <a href="https://bergid.is" target="_blank" rel="noopener noreferrer">Bergið Headspace</a>. If you are in danger right now, call <a href="tel:112">112</a>.</span>',
+        lastReviewed: 'Last updated: December 2026',
         clearBtn: 'Delete all saved data from this browser',
         clearModal: {
           title: 'Delete all saved data?',
-          desc: 'This deletes your checklist, your own phrases and situations, your Step 4 notes, stress log, journal and photo, support network, and appointment notes from this browser. This cannot be undone.',
+          desc: 'This deletes your checklist, your own phrases and situations, your quick notes, stress log, journal and photo, support network, and appointment notes from this browser. This cannot be undone.',
           cancel: 'Cancel',
           confirm: 'Yes, delete all'
         },
@@ -3626,7 +3654,7 @@
             inputPlaceholder: 'E.g., Had a calm car ride together...',
             saveBtn: 'Save entry',
             savedToast: 'Entry saved to journal.',
-            empty: 'No active entries yet.',
+            empty: 'No entries yet.',
             activeTab: 'Active',
             archiveTab: 'Archive',
             archiveBtn: 'Archive',
@@ -3677,7 +3705,7 @@
               <h2 class="sec-title">Start here: My teen is self-harming</h2>
               <ul class="clean-list hero-points">
                 <li>You do not have to figure everything out or read everything you can find about self-harm today.</li>
-                <li>It can be helpful to gather information, e.g. from professionals, online, and from relatives of other teens who self-harm or have self-harmed.</li>
+                <li>It can be helpful to gather information, e.g. from professionals, on trusted websites such as Heilsuvera, and from relatives of other teens who self-harm or have self-harmed.</li>
                 <li>This app is designed to support parents and guardians of teens who self-harm – whether you are waiting for help or reviewing advice from professionals.</li>
               </ul>
               <div class="hero-links">
@@ -3765,7 +3793,7 @@
             <div class="card stack">
               <h2 class="sec-title">What do I say?</h2>
               <ul class="clean-list hero-points">
-                <li>The key is to acknowledge and validate your teen’s experience or feelings: showing you understand how they feel even when you do not approve of self-harm.</li>
+                <li>The key is to acknowledge and validate your teen’s experience and feelings: showing you understand how they feel even when you do not approve of self-harm.</li>
                 <li>Some teens – including teens with ADHD or autism – find it easier to talk side by side (e.g., in the car) or in writing.</li>
               </ul>
             </div>
@@ -3830,7 +3858,7 @@
               <div class="comm-good">
                 <div class="comm-good-title">${ICONS.speech} Try saying</div>
                 <div class="comm-good-text">“It shows how much you care about her, and a teenager can never carry responsibility for a friend’s life. Let’s tell a trusted adult together right now.”</div>
-                <div class="comm-why"><strong>Why this can help:</strong> You validate their loyalty and lift an impossible burden off their shoulders.</div>
+                <div class="comm-why"><strong>Why this can help:</strong> You validate their loyalty and lift an impossible burden off their shoulders. If the friend is in immediate danger, call 112.</div>
               </div>
               <div class="comm-avoid">Instead of saying: “Turn off your phone, that’s not your problem!”</div>
             </div>
@@ -3852,7 +3880,7 @@
               <div class="comm-good">
                 <div class="comm-good-title">${ICONS.speech} Try saying</div>
                 <div class="comm-good-text">“I respect that you need space right now. I’ll be in the kitchen if you want a snack or just to sit quietly.”</div>
-                <div class="comm-why"><strong>Why this can help:</strong> You avoid forcing a conversation and show you are available without pressure.</div>
+                <div class="comm-why"><strong>Why this can help:</strong> You avoid forcing a conversation and show you are available without pressure. If you fear your teen is in immediate danger, safety comes first: go in to them.</div>
               </div>
               <div class="comm-avoid">Instead of knocking repeatedly and demanding answers right away.</div>
             </div>
@@ -3887,18 +3915,18 @@
 
             <div class="card stack">
               <h3 class="sub-title">Safety Plan (5 steps)</h3>
-              <p class="lead">The safety plan belongs to your teen and is made together with a professional. While waiting, you can note down what seems to help and what seems to make things worse:</p>
+              <p class="lead">The safety plan belongs to your teen and is made together with a professional. It has five steps:</p>
               <ol class="clean-list">
                 <li><strong>Warning signs:</strong> What signals that distress is building up?</li>
                 <li><strong>Helpful coping strategies:</strong> What can your teen do themselves to calm down (e.g., cold water, music, walking)?</li>
                 <li><strong>What matters and gives hope:</strong> What matters to your teen, brings them joy, or gives them a reason to take care of themselves?</li>
-                <li><strong>Social support:</strong> Who can they reach out to, and how can parents support best?</li>
-                <li><strong>Emergency services:</strong> <a href="tel:112">112</a>, <a href="tel:1700">1700</a> (24/7), and nearest emergency department (if in care at BUGL: <a href="tel:5434300">543 4300</a> weekdays 8:00–15:30).</li>
+                <li><strong>Social support:</strong> Who can your teen reach out to, and how can you best support them?</li>
+                <li><strong>Emergency services:</strong> Where to turn if the danger becomes acute? <a href="tel:112">112</a>, <a href="tel:1700">1700</a> (24/7), and nearest emergency department (if in care at BUGL: <a href="tel:5434300">543 4300</a> weekdays 8:00–15:30).</li>
               </ol>
 
               <div style="margin-top:0.85rem; padding-top:0.85rem; border-top:1px solid var(--border);">
-                <strong style="font-size:var(--fs-md);">Parent's quick note (for step 4)</strong>
-                <p class="muted" style="margin-top:0.2rem; margin-bottom:0.4rem;">Write down what your teen shared during a calm moment:</p>
+                <strong style="font-size:var(--fs-md);">Parent's quick note</strong>
+                <p class="muted" style="margin-top:0.2rem; margin-bottom:0.4rem;">While waiting for an appointment, you can note down what seems to help and what seems to make things worse. Write down what your teen shared during a calm moment:</p>
 
                 <label class="field-label" style="color:var(--good-text);" for="inp-help">${ICONS.speech} This helps (e.g., sitting quietly together, tea, going for a drive)</label>
                 <div class="input-row">
@@ -3925,7 +3953,8 @@
                 <li><strong>Talking about death, being a burden, or hopelessness</strong>, saying goodbye, giving away belongings, or searching for ways to end their life.</li>
                 <li><strong>A recent loss or suicide of someone your teen knows</strong>.</li>
                 <li><strong>Sudden calm after intense distress</strong>.</li>
-                <li><strong>A recent suicide attempt</strong> or rapid mood shifts within the same day.</li>
+                <li><strong>A recent suicide attempt</strong>.</li>
+                <li><strong>Rapid mood shifts within the same day</strong>.</li>
               </ul>
               <p style="font-size:var(--fs-sm); background:var(--surface-alt); padding:0.85rem 1rem; border-radius:var(--radius-ctrl);"><strong>Matters over the longer term and is good to mention to a professional:</strong> too little sleep and use of cannabis or other substances.</p>
               <p style="font-weight:700;"><a href="#" onclick="goToCard3(); return false;">Ask directly</a> and go to <a href="#" onclick="jumpToTab('leita'); return false;">Where to get help</a></p>
@@ -3994,7 +4023,7 @@
                 <li><strong>Help for yourself:</strong> This can bring up difficult feelings and distress. Primary care and <a href="tel:1700"><strong>1700</strong></a> are also for you, as well as <a href="tel:1717"><strong>1717</strong></a>, Píeta (<a href="tel:1799"><strong>1799</strong></a>, 24/7), and Geðhjálp (<a href="tel:5701700"><strong>570 1700</strong></a>, weekdays daytime). Many unions subsidize therapy sessions.</li>
                 <li><strong>Tell someone you trust:</strong> Many parents withdraw out of guilt or shame, but personal support matters.</li>
                 <li><strong>Share the load and remember siblings:</strong> Whether you live together, co-parent across two homes, or lean on other adult family members or friends around you, share the load. If you are parenting alone, ask someone in your support network to help carry the load. Other children at home may also feel worried and might need attention.</li>
-                <li><strong>Fear of child protection:</strong> Some parents hesitate to seek help out of fear of child protection. Seeking help for your teen shows responsibility. Professionals may need to notify child protection – the goal is to support your family, guided by your needs.</li>
+                <li><strong>Fear of child protection:</strong> Some parents hesitate to seek help out of fear of child protection. Seeking help for your teen shows responsibility. Professionals may need to notify child protection – the aim is for your teen and your family to get support.</li>
                 <li><strong>Work leave:</strong> Paid sick-child leave in Iceland usually covers children under age 13 – check your rights with your employer and union.</li>
               </ul>
             </div>
@@ -4007,12 +4036,12 @@
           { id: 'c2', text: 'Alcohol and any firearms are locked away securely.' },
           { id: 'c3', text: 'Easily accessible sharp objects (such as loose razor blades), lighters and matches have been removed in consultation with your teen.' },
           { id: 'c4', text: 'Emergency numbers (112, 1700, Poison Control 543 2222, and BUGL 543 4300 if already in care there) are saved in your phone.' },
-          { id: 'c5', text: 'We have talked during a calm moment about what helps and what makes things worse (note for step 4).' },
+          { id: 'c5', text: 'We have talked during a calm moment about what helps and what makes things worse (the note in the safety plan below).' },
           { id: 'c6', text: 'We have agreed on how my teen can let me know when they are struggling (without monitoring or room searches).' }
         ],
         prep: {
           title: 'Before and after your appointment with a professional',
-          intro: 'This helps the clinician understand the situation – not to monitor your teen. Note that a child has the right to be consulted from age 12, it is normal for a clinician to meet your teen alone, and from age 16 parents do not automatically receive all information. If your teen has ADHD or autism, let the clinician know.',
+          intro: 'This helps the clinician understand the situation – not to monitor your teen. Note that a child has the right to be consulted from age 12, it is normal for a clinician to meet your teen alone, and from age 16 parents do not automatically receive all information. If your teen has ADHD or autism, let the clinician know. What you write here is saved automatically in this browser.',
           q1: 'When did you first notice the self-harm?',
           q2: 'Has anything changed? (e.g., more often, different, or more severe)',
           q3: 'What seems to trigger it?',
@@ -4071,7 +4100,14 @@
           {
             cls: 'is-112',
             label: 'Jeśli istnieje bezpośrednie zagrożenie → Zadzwoń natychmiast pod 112',
-            desc: '<strong>Zostań z nastolatkiem i usuń to, czym mógłby zrobić sobie krzywdę.</strong> Zadzwoń pod 112, jeśli nastolatek zażył leki lub inne substancje (nawet jeśli wygląda dobrze – skutki zatrucia paracetamolem ujawniają się późno), jeśli krwawienie nie ustaje mimo mocnego ucisku, jeśli nastolatek mówi, że zaraz coś zrobi, lub jeśli nie możesz zapewnić mu bezpieczeństwa. Centrum Zatruć (543 2222) udziela porad równolegle z 112.',
+            desc: '<strong>Zostań z nastolatkiem i usuń to, czym mógłby zrobić sobie krzywdę.</strong> Zadzwoń pod 112, jeśli:',
+            points: [
+              'nastolatek zażył leki lub inne substancje, nawet jeśli wygląda dobrze (skutki zatrucia paracetamolem ujawniają się późno)',
+              'krwawienie nie ustaje mimo mocnego ucisku',
+              'nastolatek mówi, że zaraz coś zrobi',
+              'nie możesz zapewnić mu bezpieczeństwa'
+            ],
+            after: 'Centrum Zatruć (543 2222) udziela porad równolegle z 112.',
             calls: [
               { label: 'Zadzwoń pod 112', tel: '112', cls: 'red' },
               { label: 'Centrum Zatruć 543 2222', tel: '5432222', cls: 'blue' }
@@ -4080,7 +4116,7 @@
           {
             cls: '',
             label: 'Jeśli nastolatek myśli o sposobach odebrania sobie życia lub niedawno próbował odebrać sobie życie → 1700 lub najbliższy SOR natychmiast',
-            desc: '<strong>Zostań z nastolatkiem i usuń to, czym mógłby zrobić sobie krzywdę.</strong> Zadzwoń natychmiast pod <a href="tel:1700">1700</a> (czynny całą dobę w całym kraju) lub udaj się na najbliższy SOR (isl. bráðamóttaka; w regionie stołecznym: dziecięcy SOR w Barnaspítali Hringsins lub SOR w Fossvogur). Jeśli nastolatek jest już pod opieką BUGL (oddział psychiatrii dzieci i młodzieży w szpitalu Landspítali), można zadzwonić do rejestracji BUGL pod numer <a href="tel:5434300">543 4300</a> w dni robocze w godz. 8:00–15:30. <a href="#" onclick="goToCard3(); return false;"><strong>Nie wiesz? Zobacz, jak zapytać.</strong></a>',
+            desc: '<strong>Zostań z nastolatkiem i usuń to, czym mógłby zrobić sobie krzywdę.</strong> Zadzwoń natychmiast pod <a href="tel:1700">1700</a> (czynny całą dobę w całym kraju) lub udaj się na najbliższy SOR (isl. bráðamóttaka; w regionie stołecznym: dziecięcy SOR w Barnaspítali Hringsins lub SOR w Fossvogur). Jeśli nastolatek jest już pod opieką BUGL (oddział psychiatrii dzieci i młodzieży w szpitalu Landspítali), można zadzwonić do rejestracji BUGL pod numer <a href="tel:5434300">543 4300</a> w dni robocze w godz. 8:00–15:30. <a href="#" onclick="goToCard3(); return false;"><strong>Nie wiesz, czy nastolatek myślał o sposobach odebrania sobie życia? Zobacz, jak zapytać.</strong></a>',
             calls: [
               { label: 'Zadzwoń pod 1700 (24/7)', tel: '1700', cls: 'blue' },
               { label: 'BUGL (jeśli pod opieką) 543 4300', tel: '5434300', cls: 'outline' }
@@ -4089,7 +4125,7 @@
           },
           {
             cls: '',
-            label: 'Jeśli rana jest głęboka lub rozchylona, ale krwawienie ustało → SOR',
+            label: 'Jeśli rana jest głęboka lub rozchylona, ale krwawienie ustało → SOR lub przychodnia',
             desc: 'Jedź na najbliższy SOR (w regionie stołecznym: SOR w Fossvogur) lub do przychodni, jeśli rana wymaga szycia lub sklejenia. W razie wątpliwości zadzwoń pod 1700 (czynny całą dobę).',
             calls: [
               { label: '1700 (w razie wątpliwości)', tel: '1700', cls: 'outline' }
@@ -4097,8 +4133,8 @@
           },
           {
             cls: 'is-routine',
-            label: 'Jeśli nastolatek samookalecza się lub myśli, że nie chce żyć, ale nie myślał o sposobach → Przychodnia jak najszybciej lub 1700',
-            desc: 'To najczęstsza sytuacja. Umów wizytę w przychodni (Heilsugæslan) jak najszybciej, zadzwoń pod 1700 (czynny całą dobę) lub skontaktuj się z pielęgniarką szkolną. Możesz zadzwonić, nawet jeśli nie masz pewności, czy sprawa jest wystarczająco poważna.',
+            label: 'Jeśli nastolatek samookalecza się lub myśli, że nie chce żyć, ale nie myślał o sposobach odebrania sobie życia → Przychodnia jak najszybciej lub 1700',
+            desc: 'To najczęstsza sytuacja. Umów wizytę w przychodni (Heilsugæslan) jak najszybciej, zadzwoń pod 1700 (czynny całą dobę) lub skontaktuj się z pielęgniarką szkolną. Przychodnia oceni sytuację i w razie potrzeby skieruje dalej. Możesz zadzwonić, nawet jeśli nie masz pewności, czy sprawa jest wystarczająco poważna.',
             calls: [
               { label: 'Infolinia medyczna 1700 (24/7)', tel: '1700', cls: 'blue' }
             ]
@@ -4107,12 +4143,12 @@
         notUrgentLabel: 'Brak bezpośredniego zagrożenia',
         notUrgentText: 'Czerwony Krzyż 1717 – Czynny całą dobę, telefon i czat na <a href="https://1717.is" target="_blank" rel="noopener noreferrer">1717.is</a>.',
         notUrgentBtn: 'Czerwony Krzyż 1717',
-        footerDisclaimer: '<strong>O aplikacji:</strong> Viti to projekt studencki na Uniwersytecie w Akureyri. Nie jest to oficjalna usługa medyczna, nikt jej nie monitoruje i nie zastępuje ona profesjonalnego leczenia.<br><span style="display:inline-block;margin-top:0.35rem;"><strong>Notatki:</strong> Zapisują się wyłącznie w tej przeglądarce i mogą zniknąć po usunięciu danych. Inne osoby korzystające z tego samego urządzenia mogą je zobaczyć. Dodaj Viti do ekranu głównego przed pisaniem notatek.</span><br><span style="display:inline-block;margin-top:0.35rem;"><strong>Jesteś nastolatkiem i jest Ci ciężko?</strong> Rozmowa z zaufanym dorosłym to dobry krok. Tutaj również są życzliwe osoby, z którymi możesz porozmawiać: <a href="tel:1717">1717</a> / <a href="https://1717.is" target="_blank" rel="noopener noreferrer">1717.is</a> lub <a href="https://bergid.is" target="_blank" rel="noopener noreferrer">Bergið Headspace</a>. Jeśli teraz grozi Ci niebezpieczeństwo, zadzwoń pod <a href="tel:112">112</a>.</span>',
-        lastReviewed: 'Ostatnia weryfikacja: grudzień 2026',
+        footerDisclaimer: '<strong>O aplikacji:</strong> Viti to projekt studencki na Uniwersytecie w Akureyri. Treści opierają się na wytycznych klinicznych i badaniach naukowych. Viti nie jest oficjalną usługą medyczną i nie zastępuje profesjonalnego leczenia. Żaden specjalista nie monitoruje tego, co tu piszesz.<br><span style="display:inline-block;margin-top:0.35rem;"><strong>Notatki:</strong> Zapisują się wyłącznie w tej przeglądarce i mogą zniknąć po usunięciu danych. Inne osoby korzystające z tego samego urządzenia mogą je zobaczyć. Dodaj Viti do ekranu głównego przed pisaniem notatek.</span><br><span style="display:inline-block;margin-top:0.35rem;"><strong>Jesteś nastolatkiem i jest Ci ciężko?</strong> Rozmowa z zaufanym dorosłym to dobry krok. Tutaj również są życzliwe osoby, z którymi możesz porozmawiać: <a href="tel:1717">1717</a> / <a href="https://1717.is" target="_blank" rel="noopener noreferrer">1717.is</a> lub <a href="https://bergid.is" target="_blank" rel="noopener noreferrer">Bergið Headspace</a>. Jeśli teraz grozi Ci niebezpieczeństwo, zadzwoń pod <a href="tel:112">112</a>.</span>',
+        lastReviewed: 'Ostatnia aktualizacja: grudzień 2026',
         clearBtn: 'Usuń wszystkie zapisane dane z tej przeglądarki',
         clearModal: {
           title: 'Usunąć wszystkie zapisane dane?',
-          desc: 'Spowoduje to usunięcie listy kontrolnej, własnych zdań i sytuacji, notatek z kroku 4, miernika obciążenia, dziennika i zdjęcia, sieci wsparcia oraz notatek przed wizytą z tej przeglądarki. Tej operacji nie można cofnąć.',
+          desc: 'Spowoduje to usunięcie listy kontrolnej, własnych zdań i sytuacji, notatki rodzica, miernika obciążenia, dziennika i zdjęcia, sieci wsparcia oraz notatek przed wizytą z tej przeglądarki. Tej operacji nie można cofnąć.',
           cancel: 'Anuluj',
           confirm: 'Tak, usuń wszystko'
         },
@@ -4163,7 +4199,7 @@
             inputPlaceholder: 'Np. Spokojna jazda samochodem razem...',
             saveBtn: 'Zapisz wpis',
             savedToast: 'Wpis zapisany w dzienniku.',
-            empty: 'Brak aktywnych wpisów.',
+            empty: 'Brak wpisów.',
             activeTab: 'Aktywne',
             archiveTab: 'Archiwum',
             archiveBtn: 'Archiwizuj',
@@ -4214,7 +4250,7 @@
               <h2 class="sec-title">Zacznij tutaj: Mój nastolatek się samookalecza</h2>
               <ul class="clean-list hero-points">
                 <li>Nie musisz dzisiaj wszystkiego rozgryźć ani przeczytać wszystkiego, co znajdziesz o samookaleczaniu.</li>
-                <li>Warto szukać informacji, np. u specjalistów, w internecie oraz u bliskich innych nastolatków, którzy się samookaleczają lub robili to wcześniej.</li>
+                <li>Warto szukać informacji, np. u specjalistów, na zaufanych stronach, takich jak Heilsuvera, oraz u bliskich innych nastolatków, którzy się samookaleczają lub robili to wcześniej.</li>
                 <li>Ta aplikacja została stworzona jako wsparcie dla rodziców i opiekunów nastolatków, którzy się samookaleczają – zarówno dla osób czekających na pomoc, jak i chcących przypomnieć sobie zalecenia specjalistów.</li>
               </ul>
               <div class="hero-links">
@@ -4302,7 +4338,7 @@
             <div class="card stack">
               <h2 class="sec-title">Co powiedzieć?</h2>
               <ul class="clean-list hero-points">
-                <li>Kluczem jest uznanie i potwierdzenie przeżyć lub uczuć nastolatka: pokazanie, że rozumiesz jego samopoczucie, nawet jeśli nie akceptujesz samookaleczania.</li>
+                <li>Kluczem jest uznanie i potwierdzenie przeżyć i uczuć nastolatka: pokazanie, że rozumiesz jego samopoczucie, nawet jeśli nie akceptujesz samookaleczania.</li>
                 <li>Niektórym nastolatkom – na przykład nastolatkom z ADHD lub w spektrum autyzmu – łatwiej rozmawiać obok siebie (np. w samochodzie) lub pisemnie.</li>
               </ul>
             </div>
@@ -4367,7 +4403,7 @@
               <div class="comm-good">
                 <div class="comm-good-title">${ICONS.speech} Spróbuj powiedzieć</div>
                 <div class="comm-good-text">„To piękne, jak bardzo Ci na niej zależy, i żaden nastolatek nie może brać odpowiedzialności za życie przyjaciela. Powiedzmy o tym razem zaufanemu dorosłemu już teraz”.</div>
-                <div class="comm-why"><strong>Dlaczego to może pomóc:</strong> Uznajesz troskę i zdejmujesz ze swojego nastolatka ciężar, którego nie powinien dźwigać.</div>
+                <div class="comm-why"><strong>Dlaczego to może pomóc:</strong> Uznajesz troskę i zdejmujesz ze swojego nastolatka ciężar, którego nie powinien dźwigać. Jeśli przyjaciel jest w bezpośrednim niebezpieczeństwie, zadzwońcie pod 112.</div>
               </div>
               <div class="comm-avoid">Zamiast mówić: „Wyłącz telefon, to nie Twoja sprawa!”</div>
             </div>
@@ -4389,7 +4425,7 @@
               <div class="comm-good">
                 <div class="comm-good-title">${ICONS.speech} Spróbuj powiedzieć</div>
                 <div class="comm-good-text">„Szanuję to, że potrzebujesz teraz przestrzeni. Będę w kuchni, jeśli zechcesz coś przekąsić albo po prostu posiedzieć w ciszy”.</div>
-                <div class="comm-why"><strong>Dlaczego to może pomóc:</strong> Nie wymuszasz rozmowy i pokazujesz, że jesteś obok bez presji.</div>
+                <div class="comm-why"><strong>Dlaczego to może pomóc:</strong> Nie wymuszasz rozmowy i pokazujesz, że jesteś obok bez presji. Jeśli obawiasz się, że nastolatkowi grozi bezpośrednie niebezpieczeństwo, bezpieczeństwo jest najważniejsze: wejdź do niego.</div>
               </div>
               <div class="comm-avoid">Zamiast ciągle pukać i żądać natychmiastowych odpowiedzi.</div>
             </div>
@@ -4424,18 +4460,18 @@
 
             <div class="card stack">
               <h3 class="sub-title">Plan bezpieczeństwa (5 kroków)</h3>
-              <p class="lead">Plan bezpieczeństwa należy do nastolatka i powstaje wspólnie ze specjalistą. W czasie oczekiwania możesz zanotować, co wydaje się pomagać, a co pogarszać sytuację:</p>
+              <p class="lead">Plan bezpieczeństwa należy do nastolatka i powstaje wspólnie ze specjalistą. Składa się z pięciu kroków:</p>
               <ol class="clean-list">
                 <li><strong>Sygnały ostrzegawcze:</strong> Co wskazuje, że napięcie narasta?</li>
                 <li><strong>Pomocne sposoby radzenia sobie:</strong> Co nastolatek może zrobić sam, by się uspokoić (np. zimna woda, muzyka, spacer)?</li>
                 <li><strong>Co jest ważne i daje nadzieję:</strong> Co jest dla nastolatka ważne, sprawia mu radość lub daje powód, by o siebie dbać?</li>
-                <li><strong>Wsparcie społeczne:</strong> Do kogo może się zwrócić i jak rodzice mogą najlepiej pomóc?</li>
-                <li><strong>Pomoc w nagłych wypadkach:</strong> <a href="tel:112">112</a>, <a href="tel:1700">1700</a> (24/7) oraz najbliższy SOR (jeśli pod opieką BUGL: <a href="tel:5434300">543 4300</a> w dni robocze 8:00–15:30).</li>
+                <li><strong>Wsparcie społeczne:</strong> Do kogo nastolatek może się zwrócić i jak możesz mu najlepiej pomóc?</li>
+                <li><strong>Pomoc w nagłych wypadkach:</strong> Gdzie szukać pomocy, gdy zagrożenie staje się nagłe? <a href="tel:112">112</a>, <a href="tel:1700">1700</a> (24/7) oraz najbliższy SOR (jeśli pod opieką BUGL: <a href="tel:5434300">543 4300</a> w dni robocze 8:00–15:30).</li>
               </ol>
 
               <div style="margin-top:0.85rem; padding-top:0.85rem; border-top:1px solid var(--border);">
-                <strong style="font-size:var(--fs-md);">Notatka rodzica (do kroku 4)</strong>
-                <p class="muted" style="margin-top:0.2rem; margin-bottom:0.4rem;">Zapisz to, co nastolatek powiedział w spokojnej chwili:</p>
+                <strong style="font-size:var(--fs-md);">Notatka rodzica</strong>
+                <p class="muted" style="margin-top:0.2rem; margin-bottom:0.4rem;">W czasie oczekiwania na wizytę możesz zanotować, co wydaje się pomagać, a co pogarszać sytuację. Zapisz to, co nastolatek powiedział w spokojnej chwili:</p>
 
                 <label class="field-label" style="color:var(--good-text);" for="inp-help">${ICONS.speech} To pomaga (np. siedzenie obok w ciszy, herbata, przejażdżka)</label>
                 <div class="input-row">
@@ -4462,7 +4498,8 @@
                 <li><strong>Mówienie o śmierci, byciu ciężarem lub poczuciu beznadziei</strong>, żegnanie się, rozdawanie rzeczy lub szukanie sposobów na odebranie sobie życia.</li>
                 <li><strong>Niedawna strata lub samobójstwo kogoś, kogo nastolatek zna</strong>.</li>
                 <li><strong>Nagły spokój po silnym kryzysie</strong>.</li>
-                <li><strong>Niedawna próba samobójcza</strong> lub gwałtowne wahania nastroju w ciągu jednego dnia.</li>
+                <li><strong>Niedawna próba samobójcza</strong>.</li>
+                <li><strong>Gwałtowne wahania nastroju w ciągu jednego dnia</strong>.</li>
               </ul>
               <p style="font-size:var(--fs-sm); background:var(--surface-alt); padding:0.85rem 1rem; border-radius:var(--radius-ctrl);"><strong>Ma znaczenie w dłuższej perspektywie i warto wspomnieć o tym specjaliście:</strong> zbyt mało snu oraz używanie konopi lub innych substancji psychoaktywnych.</p>
               <p style="font-weight:700;"><a href="#" onclick="goToCard3(); return false;">Zapytaj wprost</a> i przejdź do <a href="#" onclick="jumpToTab('leita'); return false;">Gdzie szukać pomocy?</a></p>
@@ -4531,7 +4568,7 @@
                 <li><strong>Pomoc dla Ciebie:</strong> Ta sytuacja może wywoływać trudne emocje i złe samopoczucie. Przychodnia i <a href="tel:1700"><strong>1700</strong></a> są również dla Ciebie, podobnie jak <a href="tel:1717"><strong>1717</strong></a>, Píeta (<a href="tel:1799"><strong>1799</strong></a>, 24/7) oraz Geðhjálp (<a href="tel:5701700"><strong>570 1700</strong></a>, w dni robocze w ciągu dnia). Wiele związków zawodowych dofinansowuje wizyty u psychologa.</li>
                 <li><strong>Powiedz zaufanej osobie:</strong> Wielu rodziców wycofuje się z powodu wyrzutów sumienia lub wstydu, ale wsparcie bliskich ma duże znaczenie.</li>
                 <li><strong>Podziel się ciężarem i pamiętaj o rodzeństwie:</strong> Niezależnie od tego, czy mieszkacie razem, wychowujecie nastolatka w dwóch domach czy korzystacie z pomocy innych dorosłych członków rodziny lub przyjaciół w otoczeniu – podzielcie się obciążeniem. Jeśli wychowujesz nastolatka samodzielnie, poproś kogoś ze swojej sieci wsparcia o odciążenie. Pozostałe dzieci w domu też mogą się martwić i mogą potrzebować uwagi.</li>
-                <li><strong>Obawa przed służbami ochrony dzieci (Barnavernd):</strong> Niektórzy rodzice zwlekają z szukaniem pomocy z obawy przed Barnavernd. Szukanie pomocy dla nastolatka świadczy o odpowiedzialności. Specjaliści mogą mieć obowiązek powiadomić Barnavernd – celem jest wsparcie rodziny z uwzględnieniem Waszych potrzeb.</li>
+                <li><strong>Obawa przed służbami ochrony dzieci (Barnavernd):</strong> Niektórzy rodzice zwlekają z szukaniem pomocy z obawy przed Barnavernd. Szukanie pomocy dla nastolatka świadczy o odpowiedzialności. Specjaliści mogą mieć obowiązek powiadomić Barnavernd – celem jest to, aby nastolatek i rodzina otrzymali wsparcie.</li>
                 <li><strong>Praca:</strong> Płatne zwolnienie na chore dziecko na Islandii obejmuje zwykle dzieci poniżej 13 lat – sprawdź swoje prawa u pracodawcy i w związku zawodowym.</li>
               </ul>
             </div>
@@ -4544,12 +4581,12 @@
           { id: 'c2', text: 'Alkohol oraz ewentualna broń palna są zamknięte na klucz.' },
           { id: 'c3', text: 'Łatwo dostępne ostre przedmioty (np. luźne żyletki), zapalniczki i zapałki zostały usunięte w porozumieniu z nastolatkiem.' },
           { id: 'c4', text: 'Numery alarmowe (112, 1700, Centrum Zatruć 543 2222 oraz BUGL 543 4300, jeśli nastolatek jest tam pod opieką) są zapisane w telefonie.' },
-          { id: 'c5', text: 'Porozmawialiśmy w spokojnej chwili o tym, co pomaga, a co pogarsza sytuację (notatka do kroku 4).' },
+          { id: 'c5', text: 'Porozmawialiśmy w spokojnej chwili o tym, co pomaga, a co pogarsza sytuację (notatka w planie bezpieczeństwa poniżej).' },
           { id: 'c6', text: 'Ustaliliśmy, jak nastolatek może dać znać, gdy źle się czuje (bez nadzoru i przeszukiwania pokoju).' }
         ],
         prep: {
           title: 'Przed wizytą u specjalisty i po niej',
-          intro: 'To pomaga specjaliście lepiej zrozumieć sytuację – nie służy do kontrolowania nastolatka. Pamiętaj, że dziecko ma prawo być wysłuchane od ukończenia 12 lat, to normalne, iż specjalista rozmawia z nastolatkiem na osobności, a od ukończenia 16 lat rodzice nie otrzymują automatycznie wszystkich informacji. Jeśli nastolatek ma ADHD lub autyzm, poinformuj o tym specjalistę.',
+          intro: 'To pomaga specjaliście lepiej zrozumieć sytuację – nie służy do kontrolowania nastolatka. Pamiętaj, że dziecko ma prawo być wysłuchane od ukończenia 12 lat, to normalne, iż specjalista rozmawia z nastolatkiem na osobności, a od ukończenia 16 lat rodzice nie otrzymują automatycznie wszystkich informacji. Jeśli nastolatek ma ADHD lub autyzm, poinformuj o tym specjalistę. To, co tu wpiszesz, zapisuje się automatycznie w tej przeglądarce.',
           q1: 'Kiedy po raz pierwszy zauważyłeś/aś samookaleczanie?',
           q2: 'Czy coś się zmieniło? (np. częściej, inaczej lub poważniej)',
           q3: 'Co wydaje się to wywoływać?',
@@ -4665,7 +4702,7 @@
           <div class="row-item ${item.cls}${foldable ? ' triage-fold' : ''}${open ? '' : ' triage-closed'}" data-triage-idx="${idx}">
             ${head}
             ${keep ? `<p class="triage-desc triage-keep">${keep}</p>` : ''}
-            <p class="triage-desc triage-more">${rest}</p>
+            <p class="triage-desc triage-more">${rest}</p>${item.points ? `<ul class="triage-points triage-more">${item.points.map(p => `<li>${p}</li>`).join('')}</ul>` : ''}${item.after ? `<p class="triage-desc triage-more">${item.after}</p>` : ''}
             <div class="call-chips">
               ${item.calls.map(c => `<a href="tel:${c.tel}" class="call-chip ${c.cls}">${ICONS.phone} ${c.label}</a>`).join('')}
             </div>
@@ -5420,7 +5457,7 @@
       head.appendChild(makeFoldBtn(holder));
       wrap.appendChild(head);
       wrap.appendChild(body);
-      foldSetOpen(wrap, head.firstChild, foldState['footer:about'] === true);
+      foldSetOpen(wrap, head.firstChild, foldState['footer:about'] !== false);
     }
 
     function applyFolds() {
